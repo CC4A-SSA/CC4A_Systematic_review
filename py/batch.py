@@ -30,7 +30,17 @@ own folder with its own workbook, so a person can check one batch at a time.
            are back in scope drop off the list.
   merge    stacks the sheets of the checked batches' workbooks
            (batch_NNN.xlsx, as the person left them) into one workbook, with
-           a batch column. --all takes unchecked batches too.
+           a first column "source" (CC4A 2026 or WB 2022) and a batch column.
+           --all takes unchecked batches too. The 2022 World
+           Bank cost rows (py/wb2022.py) are added to cost_return with batch
+           "wb2022" and wb_* columns; a WB study our merged batches have
+           extracted is left out (sheet wb2022_left_out, with every other WB
+           row not taken and why). The WB data has no adoption or carbon
+           rows. --no-wb leaves the WB rows out. The workbook is named by the
+           batches in it: merges/merge_001-002.xlsx for batches 1 and 2,
+           merge_001-050.xlsx later; a gap shows (merge_001-003_005.xlsx) and
+           _no_wb marks a merge without the WB rows. A rerun over the same
+           batches overwrites its file.
 The batches, status.csv and the run output are in the shared folder
 (py/paths.py, CC4A_SHARED_DIR), not in git; the pilot list is in git.
 Reads: outputs/04_fulltext/included_records.csv
@@ -38,10 +48,13 @@ Reads: outputs/04_fulltext/included_records.csv
        extractions/fulltext_pilot/pilot_papers.csv
        extractions/fulltext/batch_NNN/*.json and batch_NNN.xlsx
        catalogues/vocab_practices.csv (scope)
+       data/wb_nbs_extraction_2022_cc4a.xlsx and
+       catalogues/map_wb2022_subpractices.csv (merge, through py/wb2022.py)
 Writes: extractions/fulltext/status.csv
         extractions/fulltext/scope_excluded.csv (scope)
         extractions/fulltext/batch_NNN/papers.csv
-        extractions/fulltext/merged.xlsx (merge)
+        extractions/fulltext/merges/merge_NNN-NNN.xlsx (merge; named by
+        merge_name, e.g. merge_001-002.xlsx)
 Run with:
   uv run python py/batch.py new
   uv run python py/batch.py update 1
@@ -61,6 +74,10 @@ import openpyxl
 
 from check_extraction import in_scope_practices, paper_out_of_scope
 from check_register import check as check_register
+from wb2022 import EXTRA_COLUMNS as WB_COLUMNS
+from wb2022 import LABEL as WB_LABEL
+from wb2022 import SOURCE as WB_SOURCE
+from wb2022 import cost_rows as wb_cost_rows
 
 from paths import EXTRACT_BATCHES, EXTRACT_PILOT, FETCH_INDEX, INCLUDED, ROOT
 
@@ -83,6 +100,10 @@ STATUS_COLUMNS = ("record_id", "batch", "outcome_folder", "status", "assigned_on
 SCOPE_COLUMNS = ("record_id", "outcome_folder", "practices", "has_pdf", "excluded_on",
                  "zotero_synced")
 NOT_A_PRACTICE = {"none", "other", ""}
+# The first column of every merged sheet: where the row comes from.
+CC4A_SOURCE = "CC4A 2026"
+# Sheets whose columns must match across batches in merge.
+DATA_SHEETS = ("papers", "cost_return", "adoption", "carbon", "qc")
 
 
 def read_csv(path):
@@ -219,8 +240,11 @@ def cmd_merge(args):
     status = read_csv(STATUS)
     batches = sorted({int(r["batch"]) for r in status
                       if args.all or r["status"] == "qc_done"})
-    merged = openpyxl.Workbook()
-    merged.remove(merged.active)
+    # Sheet -> (columns in first-seen order, rows as dicts). The data sheets
+    # must have the same columns in every batch; the check sheets (to_check,
+    # problems, dropped) carry only the columns their rows use, so they are
+    # joined by column name.
+    sheets: dict[str, tuple[list, list]] = {}
     for n in batches:
         path = DIR / batch_name(n) / f"{batch_name(n)}.xlsx"
         if not path.exists():
@@ -231,19 +255,63 @@ def cmd_merge(args):
             rows = list(ws.iter_rows(values_only=True))
             if not rows:
                 continue
-            if ws.title not in merged.sheetnames:
-                out = merged.create_sheet(ws.title)
-                out.append(("batch", *rows[0]))
-                out.freeze_panes = "B2"
-            out = merged[ws.title]
-            header = [c.value for c in out[1]][1:]
-            if list(rows[0]) != header:
+            header = ["source", "batch", *rows[0]]
+            cols, data = sheets.setdefault(ws.title, (header, []))
+            if ws.title in DATA_SHEETS and header != cols:
                 sys.exit(f"{path.name} sheet {ws.title}: columns differ from earlier batches")
-            for row in rows[1:]:
-                out.append((batch_name(n), *row))
-    target = DIR / "merged.xlsx"
+            cols += [c for c in header if c not in cols]
+            data += [dict(zip(header, (CC4A_SOURCE, batch_name(n), *row))) for row in rows[1:]]
+    merged = openpyxl.Workbook()
+    merged.remove(merged.active)
+    for title, (cols, data) in sheets.items():
+        out = merged.create_sheet(title)
+        out.append(cols)
+        for row in data:
+            out.append([row.get(c) for c in cols])
+        out.freeze_panes = "C2"
+    if not args.no_wb:
+        add_wb(merged, {r["record_id"] for r in status if int(r["batch"]) in batches})
+    target = DIR / "merges" / f"{merge_name(batches, not args.no_wb)}.xlsx"
+    target.parent.mkdir(parents=True, exist_ok=True)
     merged.save(target)
     print(f"merged {len(batches)} batches -> {target}")
+
+
+def merge_name(batches, with_wb=True):
+    """merge_001-002 for batches 1 and 2; runs of consecutive batches as
+    first-last, gaps with _ (merge_001-003_005); _no_wb without the WB rows."""
+    runs = []
+    for n in sorted(batches):
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    parts = [f"{a:03d}" if a == b else f"{a:03d}-{b:03d}" for a, b in runs]
+    return "merge_" + "_".join(parts) + ("" if with_wb else "_no_wb")
+
+
+def add_wb(merged, extracted):
+    """The 2022 World Bank cost rows under the batches' cost_return rows."""
+    rows, left_out = wb_cost_rows(extracted)
+    if "cost_return" not in merged.sheetnames:
+        sys.exit("No cost_return sheet in the merged batches to add the WB rows to.")
+    ws = merged["cost_return"]
+    width = ws.max_column
+    for i, name in enumerate(WB_COLUMNS, width + 1):
+        ws.cell(row=1, column=i, value=name)
+    header = [c.value for c in ws[1]]
+    for r in rows:
+        ws.append([WB_LABEL if h == "source" else WB_SOURCE if h == "batch" else r.get(h)
+                   for h in header])
+    out = merged.create_sheet("wb2022_left_out")
+    cols = ("wb_row", "wb_study_id", "record_id", "title", "country", "reason")
+    out.append(cols)
+    for r in left_out:
+        out.append([r.get(c) for c in cols])
+    out.freeze_panes = "A2"
+    studies = len({r["wb_study_id"] for r in rows})
+    print(f"added {len(rows)} WB 2022 cost rows from {studies} studies; "
+          f"{len(left_out)} WB rows left out -> sheet wb2022_left_out")
 
 
 def main():
@@ -260,6 +328,7 @@ def main():
     sub.add_parser("scope")
     p = sub.add_parser("merge")
     p.add_argument("--all", action="store_true")
+    p.add_argument("--no-wb", action="store_true")
     args = ap.parse_args()
     {"new": cmd_new, "update": cmd_update, "qc": cmd_qc, "scope": cmd_scope,
      "merge": cmd_merge}[args.cmd](args)

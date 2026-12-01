@@ -45,3 +45,8 @@ EXTRACT_BATCHES = WORK / "extractions" / "fulltext"
 # The pilot and the five 2022 papers stay in git.
 EXTRACT_PILOT = ROOT / "extractions" / "fulltext_pilot"
 EXTRACT_V02 = ROOT / "extractions" / "fulltext_v02"
+# The 2022 World Bank extraction, cleaned by R/00_prep/clean_wb2022.R (in git;
+# CC4A_DATA_DIR moves it, as in paths.R), and its sub-practice rules.
+DATA = Path(_setting("CC4A_DATA_DIR") or ROOT / "data")
+WB2022_CC4A = DATA / "wb_nbs_extraction_2022_cc4a.xlsx"
+MAP_WB2022_SUB = ROOT / "catalogues" / "map_wb2022_subpractices.csv"

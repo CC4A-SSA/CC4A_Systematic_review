@@ -173,6 +173,8 @@ FILE_WB2022 <- file.path(DIR_DATA, "wb_nbs_extraction_2022.xlsx")
 # Committed in data/ alongside the original.
 FILE_WB2022_CC4A <- file.path(DIR_DATA, "wb_nbs_extraction_2022_cc4a.xlsx")
 FILE_MAP_WB2022  <- file.path(DIR_CATALOGUES, "map_wb2022_practices.csv")
+# Sub-practice rules for the WB rows in the merged cost data (py/wb2022.py).
+FILE_MAP_WB2022_SUB <- file.path(DIR_CATALOGUES, "map_wb2022_subpractices.csv")
 
 # Rendered reports that are shared with the team, committed with the repo.
 # The progress report covers every step so far: the 2022 World Bank data,

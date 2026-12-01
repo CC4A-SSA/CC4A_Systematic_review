@@ -1,0 +1,28 @@
+cc4a_practice,when,subpractice,note
+ca_bundle,flag:residue_man/mulch & text:\bzero[- ]?till|\bno[- ]?till|\bNT\b|direct (seed|drill|plant)|\bZT\b,no_till_residue,Zero or no tillage named; WB residue column filled
+ca_bundle,flag:residue_man/mulch & text:minimum|\bmin(imum)?[- ]?till|reduced till|strip|ripp|basin|\bMT\b|\bRT\b,min_till_residue,Minimum or reduced tillage named; WB residue column filled
+ca_bundle,flag:residue_man/mulch,unspecified,WB residue column filled; the tillage type is not named
+ca_bundle,text:\bzero[- ]?till|\bno[- ]?till|\bNT\b|direct (seed|drill|plant)|\bZT\b,no_till,Zero or no tillage named; no residue in the WB row
+ca_bundle,text:minimum|\bmin(imum)?[- ]?till|reduced till|strip|ripp|basin|\bMT\b|\bRT\b,min_till,Minimum or reduced tillage named; no residue in the WB row
+ca_bundle,always,unspecified,The tillage type is not named
+cover_crops,text:relay,relay,Relay cover crop named
+cover_crops,text:intercrop|undersow|under-sow,green_manure_intercrop,Cover crop grown with the main crop
+cover_crops,always,unspecified,
+biochar,text:compost|blend|enriched|based fertili,blend,Biochar blended with compost or fertiliser
+biochar,text:NPK|urea|DAP|fertili[sz]er|\bN\d|\bkg ?N\b,with_fertiliser,Fertiliser named with the biochar
+biochar,always,unspecified,
+trees_in_farmlands,text:alley|hedgerow,alley,
+trees_in_farmlands,text:parkland|faidherbia|scattered,parkland,
+trees_in_farmlands,always,unspecified,
+shaded_perennials,product:coffee,coffee,
+shaded_perennials,product:cocoa|cacao,cocoa,
+shaded_perennials,product:\btea\b,tea,
+feed_mgmt,text:concentrate|bought|commercial|purchased,supplementation_bought_in,Bought-in feed (rules 0.3.0); extracted not pooled
+feed_mgmt,text:silage|\bhay\b|conserv,conserved_forage,
+feed_mgmt,text:urea[- ]treat|treated straw|treated residue,residue_treatment,
+feed_mgmt,always,unspecified,
+rotational_grazing,always,unspecified,
+silvopasture,always,unspecified,
+awd,always,unspecified,
+dsr,always,unspecified,
+sri,always,unspecified,
