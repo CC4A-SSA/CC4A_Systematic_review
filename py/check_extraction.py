@@ -180,8 +180,8 @@ COST_COLUMNS = ("country", "site", "measurement_year", "product", "product_con",
 TABLE_COLUMNS = {
     "cost_return": COST_COLUMNS,
     "adoption": ("country", "geography", "year", "practice", "kind", "measure",
-                 "definition_used", "ever_vs_current", "value", "denominator",
-                 "sample_size", "driver", "significant", "context"),
+                 "definition_used", "ever_vs_current", "value", "unit", "denominator",
+                 "sample_size", "driver", "model", "significant", "context"),
     "carbon": ("country", "year", "practice", "project_name", "measure", "value", "unit",
                "share_basis", "payment_form", "reporter"),
 }

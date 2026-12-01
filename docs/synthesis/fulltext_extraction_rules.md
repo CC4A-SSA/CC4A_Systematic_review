@@ -226,7 +226,9 @@ One row per adoption figure or adoption driver.
 | `practice` | Vocabulary code |
 | `definition_used` | The paper's definition of adoption, in its words |
 | `measure` | rate: `share_households`, `share_area`, `area_ha`, `number_farmers`; driver: `odds_ratio`, `marginal_effect`, `coefficient`, `percentage_points`, `elasticity`, `other` |
-| `value`, `denominator` | The number and what it is out of |
+| `value`, `denominator` | The number as printed and what it is out of, as printed. Never calculated (a count is not turned into a share, nor a share into a count) |
+| `unit` | What the number is: `percent` (32.0 = 32 %), `fraction` (a 0-1 share, 0.35), `count` (farmers or households), `ha`, `ha_per_farm` (a mean per farm), `model_estimate` (every driver row; `measure` says which estimate). A share is `percent` or `fraction` as the paper prints it; never rescaled |
+| `model` | Driver rows: the model the estimate comes from: `logit` (binary logistic regression included), `probit`, `multivariate_probit`, `tobit`, `ols`, `ols_or_probit` (the paper reports both and does not say which per row), `other` (named in `note`). Empty for rates |
 | `driver` | Driver only: the variable as named (for example "access to credit") |
 | `significant` | Driver only: `yes`, `no`, `unstated`, with the level if given |
 | `context` | `within_project`, `non_project`, `pre_project_baseline`, `national_general` |
@@ -280,7 +282,7 @@ paper pilot is `fulltext_pilot`, under 0.1.0):
 ```json
 {
   "record_id": "W123",
-  "rules_version": "0.3.2",
+  "rules_version": "0.3.3",
   "decision": "include",
   "exclude_reason": null,
   "practices_confirmed": ["biochar"],
@@ -337,4 +339,5 @@ their labour) is a `Gross Margin` with `budget_type = partial`; it is a
 | 0.2.0 | 2026-11-17 | cost_return rewritten from Namita's answers to the 44 gaps: 2022 practice and cost-item columns (practices from our vocabulary), `product_con`, `animals_per_rep`, `label_in_paper`, `outcome_formula`, `is_incremental`, `comparator_matches_vocab`, `scenario`, `exchange_rate`, `budget_type`, `labour_valued`, `input_production`, `feed`, `interest`, `flag`; practice columns hold the sub-practice (vocabulary `subpractices` column); paper field `supplementary`; season and aggregate year codes; no calculated values; table > figure > text; method `table_image`; outcomes Value Cost Ratio, Labour Use, Other (named) |
 | 0.3.0 | 2026-11-24 | Practice register v0.2 (issue #23): `nutrient_mgmt_b` not taken forward, exclude reason `practice_out_of_scope`; `multistrata_shade_trees` renamed `shaded_perennials` and in scope (sub-practices coffee, cocoa, tea); `feed_mgmt` sub-practice `supplementation_bought_in`; biochar `feedstock` column |
 | 0.3.2 | 2026-11-30 | Namita's second check of batch 1: `common_practices` column (what both arms share); be specific about the practice; factorial trials (the vocabulary practice is the contrast, other factors in `common_practices`, tillage is the practice in tillage x fertiliser and tillage x cropping system trials); only printed total labour; `ca_bundle` sub-practices `no_till` and `min_till` for tillage without retained residue; fewer ploughings and zero grazing not extracted; the study period as `measurement_year` when the value has no year of its own |
+| 0.3.3 | 2026-12-01 | adoption `unit` (percent, fraction, count, ha, ha_per_farm, model_estimate) and `model` (the driver's regression model), so a value can be read without its free-text denominator; filled in batches 1 and 2 |
 | 0.3.1 | 2026-11-27 | Namita's answers at the check of batches 1 and 2 (section 3, after cost_return): fattening gross return, before/after changes, values not paid in cash, discounted cash flows, bought-in concentrate, unitless indices, typeset tables, and four exclusion cases; crop residue treatment stays in `feed_mgmt`; the `dropped` field, set only at a person's check |

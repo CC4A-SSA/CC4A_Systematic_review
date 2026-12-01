@@ -1,0 +1,216 @@
+tab,column,meaning,content
+papers,source,Where the row comes from,"CC4A 2026 (our full-text extraction, rules 0.2-0.3.2) or WB 2022 (the 2022 World Bank extraction; cost_return only)"
+papers,batch,Which batch the row comes from,"batch_001, batch_002 ... for CC4A 2026; wb2022 for WB 2022 rows"
+papers,record_id,The paper's ID,OpenAlex work ID (W...)
+papers,title,The paper's title,Text
+papers,rules_version,Extraction rules the paper was extracted under,"0.2.0 ... 0.3.2 (docs/synthesis/fulltext_extraction_rules.md, Versions)"
+papers,decision,Full-text screening decision,include | exclude
+papers,exclude_reason,Why the paper was excluded,not_africa | no_defined_practice | no_outcome_data | only_secondary | review | practice_out_of_scope. Empty when included
+papers,practices_confirmed,"Practices the paper studies, after reading it","Practice codes from catalogues/vocab_practices.csv, joined by ;"
+papers,outcomes_found,Which data tabs the paper gave values for,cost_return; adoption; carbon
+papers,study_design,How the study was done,"Free text, not yet a controlled list (experiment_on_station, experiment_on_farm, household_survey, modelled ...)"
+papers,countries,Countries of the study sites,"ISO3 codes, joined by ;"
+papers,pages_read,Pages in the PDF,Whole number
+papers,supplementary,Supplementary material the paper cites,Empty | cited_not_found | cited_found with its URL
+papers,notes,Judgement calls on the paper as a whole,"Free text, with each QC round's changes in [brackets]"
+papers,n_adoption,Adoption rows kept for the paper,"Count, after rows dropped at QC"
+papers,n_carbon,Carbon rows kept for the paper,Count
+papers,n_cost_return,Cost and return rows kept for the paper,Count
+papers,qc_decision_ok,Second reader: is the include or exclude decision right?,True | False | empty (no second reading)
+papers,qc_summary,Second reader's summary,Free text
+papers,qc_verdict,Second reader's verdict,ok | minor_fixes | wrong_decision | empty
+cost_return,source,Where the row comes from,"CC4A 2026 (our full-text extraction, rules 0.2-0.3.2) or WB 2022 (the 2022 World Bank extraction; cost_return only)"
+cost_return,batch,Which batch the row comes from,"batch_001, batch_002 ... for CC4A 2026; wb2022 for WB 2022 rows"
+cost_return,record_id,The paper's ID,OpenAlex work ID (W...). WB 2022 rows whose DOI is not in our records: wb:<WB StudyID>
+cost_return,title,The paper's title,Text
+cost_return,row,Row number within the paper,Whole number; with record_id it finds the row in the extraction file. WB 2022 rows: the WB RowID
+cost_return,country,Country of the site,"ISO3 code (KEN, ETH ...)"
+cost_return,site,Site as printed,Text
+cost_return,measurement_year,Year or season the value is for,"2019 (a year) | 2019.1, 2019.2 (first, second season starting in 2019) | 2019..2020 (aggregated over those years) | 2019.1..2020.2 (aggregated over those seasons) | Y1, Y2 (model years) | empty (the paper gives no period; note says so). A value with no year of its own gets the study period from the methods (note gives the page). Never the publication year. WB 2022 rows: converted from the WB code, kept in wb_measurement_year"
+cost_return,product,Crop or animal product of the treatment,"As printed (maize, goats, milk ...)"
+cost_return,product_con,Crop or animal product of the control,"As printed; differs from product in, e.g., sole maize against a maize-bean intercrop"
+cost_return,practice,The practice the row is about,"Practice code from catalogues/vocab_practices.csv; other = a contrast not in the vocabulary, named in other_practices"
+cost_return,awd,Alternate wetting and drying (scope: in_scope): the treatment has it and the control does not,Its sub-practice: safe_moderate | severe | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,biochar,Biochar (scope: in_scope): the treatment has it and the control does not,Its sub-practice: biochar_alone | with_fertiliser | blend | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,rotational_grazing,Rotational or planned grazing (scope: in_scope): the treatment has it and the control does not,Its sub-practice: rotational | planned_holistic | deferred | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,ca_bundle,Conservation agriculture bundle (scope: in_scope): the treatment has it and the control does not,Its sub-practice: no_till_residue | min_till_residue | no_till | min_till | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,cover_crops,Cover crops (scope: in_scope): the treatment has it and the control does not,Its sub-practice: green_manure_rotation | green_manure_intercrop | relay | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,nutrient_mgmt_b,Nutrient management (scenario b) (scope: not_taken_forward): the treatment has it and the control does not,Its sub-practice: isfm | microdosing | deep_placement | split_application | site_specific | organic_only | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,trees_in_farmlands,Trees in farmlands (scope: in_scope): the treatment has it and the control does not,Its sub-practice: parkland | alley | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,fodder_banks,Fodder banks (scope: in_scope): the treatment has it and the control does not,Its sub-practice: woody | herbaceous | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,feed_mgmt,Feed management (scope: in_scope): the treatment has it and the control does not,Its sub-practice: conserved_forage | residue_treatment | supplementation | supplementation_bought_in | planted_forage | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,silvopasture,Silvopasture (scope: in_scope): the treatment has it and the control does not,Its sub-practice: silvopastoral | agrosilvopastoral | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,dsr,Direct-seeded rice (scope: in_scope): the treatment has it and the control does not,Its sub-practice: dry_dsr | wet_dsr | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,sri,System of Rice Intensification (scope: in_scope): the treatment has it and the control does not,Its sub-practice: full | partial | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,erw,Enhanced rock weathering (scope: in_scope): the treatment has it and the control does not,yes. Several joined by ;. Empty = not part of the contrast
+cost_return,boundary_plantings,Boundary plantings (scope: not_taken_forward): the treatment has it and the control does not,yes. Several joined by ;. Empty = not part of the contrast
+cost_return,improved_fallow,Improved fallow (scope: not_taken_forward): the treatment has it and the control does not,yes. Several joined by ;. Empty = not part of the contrast
+cost_return,riparian_buffers,Riparian buffers (scope: not_taken_forward): the treatment has it and the control does not,yes. Several joined by ;. Empty = not part of the contrast
+cost_return,shaded_perennials,"Shaded perennials (coffee, cocoa, tea) (scope: in_scope): the treatment has it and the control does not",Its sub-practice: coffee | cocoa | tea | unspecified (the paper or WB row does not say which). Several joined by ;. Empty = not part of the contrast
+cost_return,crop_livestock_integration,Crop livestock integration as a named practice (scope: out_of_scope): the treatment has it and the control does not,yes. Several joined by ;. Empty = not part of the contrast
+cost_return,solar_irrigation,Solar powered irrigation (scope: out_of_scope): the treatment has it and the control does not,yes. Several joined by ;. Empty = not part of the contrast
+cost_return,water_harvesting,Water harvesting (scope: out_of_scope): the treatment has it and the control does not,yes. Several joined by ;. Empty = not part of the contrast
+cost_return,improved_varieties,Improved varieties (scope: out_of_scope): the treatment has it and the control does not,yes. Several joined by ;. Empty = not part of the contrast
+cost_return,feedstock,Biochar rows: what the char was made from,crop_residue | manure | forest_residue (excluded by register C2.3; kept as a flag) | wood_unspecified | other | unstated. Empty for other practices
+cost_return,other_practices,Anything else the treatment has and the control does not,"Named as in the paper with its dose (mineral fertiliser, compost, irrigation ...). More than one entry across the practice columns and this column = a bundle. WB 2022 rows: the WB practice columns not taken forward (e.g. fetilizer_reduction/optimization, intercropping) and the WB Other_practices text"
+cost_return,common_practices,What both arms share (not part of the contrast),"Named as in the paper: fertiliser regime and dose, cropping system, rotation, basal diet. Tells the rows of a factorial trial apart; never a bundle. Empty on WB 2022 rows"
+cost_return,comparator_matches_vocab,Is the control the vocabulary's comparator for the practice?,yes | no | unclear (comparator column of catalogues/vocab_practices.csv). Empty on WB 2022 rows
+cost_return,outcome,The economic outcome,"One name from the World Bank outcome list (rules section 6), chosen by what was calculated, not by the paper's label: Gross Return, Net Return (revenue - total costs), Gross Margin (revenue - variable costs), Total Cost, Variable Cost, Fixed Cost, Labour Cost (also per Unit Product, per Asset), Benefit Cost Ratio (GRTC, GRVC, GMVC, NRVC, NRTC, GMTC, Unspecified), Cost Benefit Ratio (TCGR, VCGR), Net Present Value, Internal Rate of Return, Payback Period, Return on Investment, Marginal Rate of Return, Return to Labour, Value Cost Ratio, Labour Use, Other (named)"
+cost_return,label_in_paper,The paper's own name for the measure,"As printed (""net benefit"", ""bénéfice brut"")"
+cost_return,outcome_formula,Formula of a ratio or Other (named) outcome,"As the paper states it (""gross return / total cost"") | unstated"
+cost_return,outcome_unit,Unit of the values,"Currency as an ISO 4217 code per area, animal or farm (KES/ha, USD/farm, XOF thousand/farm/year); ratio for unitless ratios; % for rates of return; person-days/ha for Labour Use. Never converted"
+cost_return,is_incremental,Is the value only the difference from the control?,yes (then value_con is empty and control_name names the baseline) | no
+cost_return,treatment_name,The treatment arm as the paper names it,"Text, with dose"
+cost_return,control_name,The control arm as the paper names it,"Text | no control (looked for, none in the paper)"
+cost_return,value_trt,Value for the treatment,"Number as printed, dot for decimals, no thousands separators, in outcome_unit"
+cost_return,value_con,Value for the control,Number as value_trt. Empty when is_incremental = yes or there is no control
+cost_return,value_trt_error,Spread of the treatment value,Number; its type in error_type
+cost_return,value_con_error,Spread of the control value,Number; its type in error_type
+cost_return,error_type,Type of spread,SD | SE | SEM | SED | LSD | CI95; prefixed Grouped when one value is printed for a whole column
+cost_return,replicates,Replicates (trials) or sample size (surveys),Whole number; empty for models
+cost_return,animals_per_rep,Animals per replicate,Whole number; livestock only
+cost_return,exchange_rate,The paper's exchange rate,"As printed with its year (""1 USD = 2.402 GHS""); values are never converted"
+cost_return,scenario,Scenario of a grid of assumptions,"As the paper names it (""price +20%"", ""dry year"")"
+cost_return,discount_rate,Discount rate,"As printed; for NPV, IRR and other discounted outcomes"
+cost_return,discount_period,Discount period,As printed
+cost_return,budget_type,Which costs the budget counts,partial (only the costs that vary between the arms) | full | unstated
+cost_return,labour_valued,Is family labour given a money value?,yes | no | unstated
+cost_return,costs_unknown,Does the paper not say which costs it counted?,Yes (then the cost item columns are empty) | No | empty
+cost_return,seeds,Is the cost of seeds counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,nutrient_inputs,Is the cost of fertiliser and other nutrient inputs counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,labour,Is the cost of labour counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,pest_control_inputs,Is the cost of pest control inputs counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,land_rent,Is the cost of land rent counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,equipment_costs,Is the cost of equipment counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,tax,Is the cost of tax counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,transport,Is the cost of transport counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,irrigation,Is the cost of irrigation counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,feed,Is the cost of feed counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,interest,Is the cost of interest counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
+cost_return,input_production,"Is the cost of making an input (biochar, compost, feed blocks) counted?",Yes | No | NA (no made input)
+cost_return,other_costs,Any other cost item counted,"Named (marketing, power, certification ...)"
+cost_return,flag,For a person to look at,paper_inconsistent (the paper's own numbers disagree; printed value kept) | table_image | year_unread (WB year code not converted) | empty
+cost_return,data_type,Where the number comes from,"field_measured (trial records, observed prices) | survey_reported (farmer recall, household survey) | project_records (budgets, monitoring reports) | modelled (simulation, ex ante or bio-economic model; budgets on measured yields with assumed prices) | secondary (cited from another study). Empty on WB 2022 rows"
+cost_return,extraction_method,How the value was read,"text | table | table_image (a table that is only a picture in the PDF) | figure (read off a chart). WB 2022 rows: from the WB location (Table, Figure, Text)"
+cost_return,page,PDF page the value is on,"Page of the PDF file counting its first page as 1, not the printed page number. Empty on WB 2022 rows"
+cost_return,locator,Where on the page,"e.g. Table 3, row ""Biochar 10 t/ha"", column ""2019 LR"". WB 2022 rows: the WB Value_Loc (Table 7, Figure 1 ...)"
+cost_return,quote,The paper's exact words for the value,"Copied from the PDF text layer, never retyped. Tables: row label | column header | cell. Figures: caption and axis label. Empty on WB 2022 rows (the 2022 template had no quote)"
+cost_return,computation,A calculation behind the value,Always empty: the rules forbid calculating a value the paper does not print
+cost_return,note,Judgement calls on the row,"Free text: unit assumptions, number readings, arm naming, season names, the study period used as the year (with its page), and each QC change in [brackets] with its date. WB 2022 rows: that the row is from WB 2022 and how its practice was mapped"
+cost_return,check_quote,Is the quote on the cited page?,found | found_p<N> (found on page N instead) | not_found | n/a
+cost_return,check_numbers,Does every number in the values appear in the quote?,ok | missing: <field>=<number> | n/a (figure and table_image rows)
+cost_return,check_cell,Is a table value the first number of a quoted cell?,ok | what is wrong | n/a (not a table row)
+cost_return,check_fields,Does each cost_return column hold a value the rules allow?,"ok | the fields that do not | n/a (adoption, carbon)"
+cost_return,wb_study_id,WB 2022 rows: the WB StudyID,Number; empty on CC4A 2026 rows
+cost_return,wb_row,WB 2022 rows: row number in the combined WB sheets,Number
+cost_return,wb_extractor,WB 2022 rows: who extracted it in 2022,First name
+cost_return,wb_measurement_year,WB 2022 rows: the WB year code as it was,WB notation: years and seasons separated by dots (2017.2018); some damaged by Excel (2016.2017000000001)
+cost_return,wb_fit,WB 2022 rows: how well the WB practice columns fit ours,direct | partial | needs_review (the weakest among the row's practices)
+cost_return,wb_mapping,WB 2022 rows: how each WB practice column was mapped,WB column -> our practice [fit]; rules in catalogues/map_wb2022_practices.csv
+cost_return,wb_doi,WB 2022 rows: the paper's DOI,DOI
+adoption,source,Where the row comes from,"CC4A 2026 (our full-text extraction, rules 0.2-0.3.2) or WB 2022 (the 2022 World Bank extraction; cost_return only)"
+adoption,batch,Which batch the row comes from,"batch_001, batch_002 ... for CC4A 2026; wb2022 for WB 2022 rows"
+adoption,record_id,The paper's ID,OpenAlex work ID (W...). WB 2022 rows whose DOI is not in our records: wb:<WB StudyID>
+adoption,title,The paper's title,Text
+adoption,row,Row number within the paper,Whole number; with record_id it finds the row in the extraction file. WB 2022 rows: the WB RowID
+adoption,country,Country,ISO3 code
+adoption,geography,Area the figure covers,"As printed (district, region, project area)"
+adoption,year,Year of the figure,"As printed (2003/4, 2019); the study period when the figure has none of its own; never the publication year"
+adoption,practice,The practice adopted,Practice code from catalogues/vocab_practices.csv
+adoption,kind,What the row is,rate (how many adopt) | driver (what changes adoption) | disadoption
+adoption,measure,What value measures; with denominator it gives the unit,rate: share_households (share of households or farmers) | share_area (share of area) | area_ha (hectares) | number_farmers (a count). driver: coefficient | odds_ratio | marginal_effect | percentage_points | elasticity | other (the model is named in note)
+adoption,definition_used,The paper's definition of adoption,Paper's words
+adoption,ever_vs_current,Adopted ever or now,current | ever | unstated
+adoption,value,The number,As printed; its unit is in unit. Never calculated (not value / sample_size)
+adoption,unit,What the number in value is,"percent (32.0 = 32 %) | fraction (0-1 share, 0.35) | count (farmers or households) | ha | ha_per_farm (mean per farm) | model_estimate (driver rows; measure says which estimate). Shares are as printed, never rescaled"
+adoption,denominator,What value is out of,"Rates: the group the share or count is of, as printed (""% of surveyed households (Iringa, N = 209)"", ""share 0-1""). Drivers: usually empty; a coefficient has no denominator"
+adoption,sample_size,Respondents behind the figure,Whole number as printed; empty when not stated
+adoption,driver,Driver rows: the variable,"As named in the paper (""access to credit"")"
+adoption,model,Driver rows: the model the estimate comes from,"logit (incl. binary logistic regression) | probit | multivariate_probit | tobit | ols | ols_or_probit (paper reports both, not which per row) | other (named in note). Empty for rates"
+adoption,significant,Driver rows: is the effect significant?,"yes | no | unstated, with the level if given"
+adoption,context,Setting of the figure,within_project | non_project | pre_project_baseline | national_general
+adoption,data_type,Where the number comes from,"field_measured (trial records, observed prices) | survey_reported (farmer recall, household survey) | project_records (budgets, monitoring reports) | modelled (simulation, ex ante or bio-economic model; budgets on measured yields with assumed prices) | secondary (cited from another study). Empty on WB 2022 rows"
+adoption,extraction_method,How the value was read,"text | table | table_image (a table that is only a picture in the PDF) | figure (read off a chart). WB 2022 rows: from the WB location (Table, Figure, Text)"
+adoption,page,PDF page the value is on,"Page of the PDF file counting its first page as 1, not the printed page number. Empty on WB 2022 rows"
+adoption,locator,Where on the page,"e.g. Table 3, row ""Biochar 10 t/ha"", column ""2019 LR"". WB 2022 rows: the WB Value_Loc (Table 7, Figure 1 ...)"
+adoption,quote,The paper's exact words for the value,"Copied from the PDF text layer, never retyped. Tables: row label | column header | cell. Figures: caption and axis label. Empty on WB 2022 rows (the 2022 template had no quote)"
+adoption,computation,A calculation behind the value,Always empty: the rules forbid calculating a value the paper does not print
+adoption,note,Judgement calls on the row,"Free text: unit assumptions, number readings, arm naming, season names, the study period used as the year (with its page), and each QC change in [brackets] with its date. WB 2022 rows: that the row is from WB 2022 and how its practice was mapped"
+adoption,check_quote,Is the quote on the cited page?,found | found_p<N> (found on page N instead) | not_found | n/a
+adoption,check_numbers,Does every number in the values appear in the quote?,ok | missing: <field>=<number> | n/a (figure and table_image rows)
+adoption,check_cell,Is a table value the first number of a quoted cell?,ok | what is wrong | n/a (not a table row)
+adoption,check_fields,Does each cost_return column hold a value the rules allow?,"ok | the fields that do not | n/a (adoption, carbon)"
+carbon,source,Where the row comes from,"CC4A 2026 (our full-text extraction, rules 0.2-0.3.2) or WB 2022 (the 2022 World Bank extraction; cost_return only)"
+carbon,batch,Which batch the row comes from,"batch_001, batch_002 ... for CC4A 2026; wb2022 for WB 2022 rows"
+carbon,record_id,The paper's ID,OpenAlex work ID (W...). WB 2022 rows whose DOI is not in our records: wb:<WB StudyID>
+carbon,title,The paper's title,Text
+carbon,row,Row number within the paper,Whole number; with record_id it finds the row in the extraction file. WB 2022 rows: the WB RowID
+carbon,country,Country,ISO3 code
+carbon,year,Year of the figure,As printed
+carbon,practice,Practice,Practice code
+carbon,project_name,Carbon project,As named
+carbon,measure,What value measures,share_to_farmers | payment_per_farmer | payment_per_ha | credit_price | credits_issued | project_revenue | other
+carbon,value,The number,As printed
+carbon,unit,Unit of value,"As printed (USD/tCO2e, %, USD/farmer ...)"
+carbon,share_basis,For shares: share of what,gross_credit_revenue | net_of_project_costs | per_credit_fixed | unstated
+carbon,payment_form,How farmers are paid,cash | in_kind | mixed | unstated
+carbon,reporter,Who reports the figure,project_developer | independent_evaluation | registry | academic_study
+carbon,data_type,Where the number comes from,"field_measured (trial records, observed prices) | survey_reported (farmer recall, household survey) | project_records (budgets, monitoring reports) | modelled (simulation, ex ante or bio-economic model; budgets on measured yields with assumed prices) | secondary (cited from another study). Empty on WB 2022 rows"
+carbon,extraction_method,How the value was read,"text | table | table_image (a table that is only a picture in the PDF) | figure (read off a chart). WB 2022 rows: from the WB location (Table, Figure, Text)"
+carbon,page,PDF page the value is on,"Page of the PDF file counting its first page as 1, not the printed page number. Empty on WB 2022 rows"
+carbon,locator,Where on the page,"e.g. Table 3, row ""Biochar 10 t/ha"", column ""2019 LR"". WB 2022 rows: the WB Value_Loc (Table 7, Figure 1 ...)"
+carbon,quote,The paper's exact words for the value,"Copied from the PDF text layer, never retyped. Tables: row label | column header | cell. Figures: caption and axis label. Empty on WB 2022 rows (the 2022 template had no quote)"
+carbon,computation,A calculation behind the value,Always empty: the rules forbid calculating a value the paper does not print
+carbon,note,Judgement calls on the row,"Free text: unit assumptions, number readings, arm naming, season names, the study period used as the year (with its page), and each QC change in [brackets] with its date. WB 2022 rows: that the row is from WB 2022 and how its practice was mapped"
+carbon,check_quote,Is the quote on the cited page?,found | found_p<N> (found on page N instead) | not_found | n/a
+carbon,check_numbers,Does every number in the values appear in the quote?,ok | missing: <field>=<number> | n/a (figure and table_image rows)
+carbon,check_cell,Is a table value the first number of a quoted cell?,ok | what is wrong | n/a (not a table row)
+carbon,check_fields,Does each cost_return column hold a value the rules allow?,"ok | the fields that do not | n/a (adoption, carbon)"
+to_check,source,Where the row comes from,"CC4A 2026 (our full-text extraction, rules 0.2-0.3.2) or WB 2022 (the 2022 World Bank extraction; cost_return only)"
+to_check,batch,Which batch the row comes from,"batch_001, batch_002 ... for CC4A 2026; wb2022 for WB 2022 rows"
+to_check,record_id,The paper's ID,OpenAlex work ID (W...). WB 2022 rows whose DOI is not in our records: wb:<WB StudyID>
+to_check,title,The paper's title,Text
+to_check,row,Row number within the paper,Whole number; with record_id it finds the row in the extraction file. WB 2022 rows: the WB RowID
+to_check,table,Data tab the row is on,cost_return | adoption | carbon
+to_check,person_value,For the checker: the value read off the page,"Number; yellow column, filled by a person"
+to_check,person_ok,For the checker: is the extracted value right?,"yes | no; yellow column, filled by a person"
+to_check,(other columns),Figure and picture-table values a person reads off the page,"The other columns are those of the data tab the row comes from (cost_return, adoption or carbon): see those tabs above"
+qc,source,Where the row comes from,"CC4A 2026 (our full-text extraction, rules 0.2-0.3.2) or WB 2022 (the 2022 World Bank extraction; cost_return only)"
+qc,batch,Which batch the row comes from,"batch_001, batch_002 ... for CC4A 2026; wb2022 for WB 2022 rows"
+qc,record_id,The paper's ID,OpenAlex work ID
+qc,title,The paper's title,Text
+qc,kind,Second reader's finding,error (wrong) | query (open to judgement) | missed (a value not extracted)
+qc,table,Data tab,cost_return | adoption | carbon
+qc,row,Row in that tab,Number; empty for missed
+qc,field,Column the finding is about,Column name
+qc,extracted,What was extracted,Value
+qc,should_be,What the second reader thinks it should be,Value
+qc,person_decision,The person's decision on the finding,"Yellow column, filled by a person"
+qc,page,PDF page,Number
+qc,why,Second reader's reason,Free text
+qc,row_quote,The row's quote,Text
+problems,source,Where the row comes from,"CC4A 2026 (our full-text extraction, rules 0.2-0.3.2) or WB 2022 (the 2022 World Bank extraction; cost_return only)"
+problems,batch,Which batch the row comes from,"batch_001, batch_002 ... for CC4A 2026; wb2022 for WB 2022 rows"
+problems,record_id,The paper's ID,OpenAlex work ID (W...). WB 2022 rows whose DOI is not in our records: wb:<WB StudyID>
+problems,title,The paper's title,Text
+problems,row,Row number within the paper,Whole number; with record_id it finds the row in the extraction file. WB 2022 rows: the WB RowID
+problems,table,Data tab the row belongs to,cost_return | adoption | carbon
+problems,check_quote,Is the quote on the cited page?,found | found_p<N> (found on page N instead) | not_found | n/a
+problems,check_numbers,Does every number in the values appear in the quote?,ok | missing: <field>=<number> | n/a (figure and table_image rows)
+problems,check_cell,Is a table value the first number of a quoted cell?,ok | what is wrong | n/a (not a table row)
+problems,check_fields,Does each cost_return column hold a value the rules allow?,"ok | the fields that do not | n/a (adoption, carbon)"
+problems,(other columns),Rows that failed a check,"The other columns are those of the data tab the row comes from (cost_return, adoption or carbon): see those tabs above"
+dropped,source,Where the row comes from,"CC4A 2026 (our full-text extraction, rules 0.2-0.3.2) or WB 2022 (the 2022 World Bank extraction; cost_return only)"
+dropped,batch,Which batch the row comes from,"batch_001, batch_002 ... for CC4A 2026; wb2022 for WB 2022 rows"
+dropped,record_id,The paper's ID,OpenAlex work ID (W...). WB 2022 rows whose DOI is not in our records: wb:<WB StudyID>
+dropped,title,The paper's title,Text
+dropped,row,Row number within the paper,Whole number; with record_id it finds the row in the extraction file. WB 2022 rows: the WB RowID
+dropped,table,Data tab the row belonged to,cost_return | adoption | carbon
+dropped,dropped,Why a person dropped the row at QC,"Free text; the row stays in the extraction file as a record, out of the data tabs and counts"
+dropped,(other columns),Rows dropped at a person's check,"The other columns are those of the data tab the row comes from (cost_return, adoption or carbon): see those tabs above"
+wb2022_left_out,wb_row,Row number in the combined WB sheets,Number
+wb2022_left_out,wb_study_id,WB StudyID,Number
+wb2022_left_out,record_id,"Our record ID, when the WB paper's DOI is in our included records",OpenAlex ID or empty
+wb2022_left_out,title,Paper title,Text
+wb2022_left_out,country,Country as WB wrote it,Country name
+wb2022_left_out,reason,Why the WB row is not in cost_return,not in Africa | no practice taken forward (how its WB columns mapped) | replaced by our extraction of <record_id>
