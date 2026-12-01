@@ -42,7 +42,9 @@ own folder with its own workbook, so a person can check one batch at a time.
            _no_wb marks a merge without the WB rows. A rerun over the same
            batches overwrites its file. A README sheet comes first: for each
            tab, every column's meaning and content (catalogues/merge_readme.csv)
-           and what this merge holds in it.
+           and what this merge holds in it. cost_return gets US dollar columns
+           after value_con (py/usd.py): at the year's average rate and in
+           constant 2020 USD.
 The batches, status.csv and the run output are in the shared folder
 (py/paths.py, CC4A_SHARED_DIR), not in git; the pilot list is in git.
 Reads: outputs/04_fulltext/included_records.csv
@@ -53,6 +55,8 @@ Reads: outputs/04_fulltext/included_records.csv
        data/wb_nbs_extraction_2022_cc4a.xlsx and
        catalogues/map_wb2022_subpractices.csv (merge, through py/wb2022.py)
        catalogues/merge_readme.csv (merge: the README sheet)
+       catalogues/currencies.csv, fx_lcu_per_usd.csv, us_cpi.csv (merge:
+       US dollar columns, through py/usd.py)
 Writes: extractions/fulltext/status.csv
         extractions/fulltext/scope_excluded.csv (scope)
         extractions/fulltext/batch_NNN/papers.csv
@@ -80,6 +84,8 @@ from check_register import check as check_register
 from wb2022 import EXTRA_COLUMNS as WB_COLUMNS
 from wb2022 import LABEL as WB_LABEL
 from wb2022 import SOURCE as WB_SOURCE
+from usd import COLUMNS as USD_COLUMNS
+from usd import convert as to_usd
 from wb2022 import cost_rows as wb_cost_rows
 
 from paths import EXTRACT_BATCHES, EXTRACT_PILOT, FETCH_INDEX, INCLUDED, ROOT
@@ -276,6 +282,7 @@ def cmd_merge(args):
         out.freeze_panes = "C2"
     if not args.no_wb:
         add_wb(merged, {r["record_id"] for r in status if int(r["batch"]) in batches})
+    add_usd(merged)
     name = merge_name(batches, not args.no_wb)
     add_readme(merged, name, batches, not args.no_wb)
     target = DIR / "merges" / f"{name}.xlsx"
@@ -354,6 +361,29 @@ def merge_name(batches, with_wb=True):
             runs.append([n, n])
     parts = [f"{a:03d}" if a == b else f"{a:03d}-{b:03d}" for a, b in runs]
     return "merge_" + "_".join(parts) + ("" if with_wb else "_no_wb")
+
+
+def add_usd(merged):
+    """US dollar columns (py/usd.py) right after value_con in cost_return."""
+    if "cost_return" not in merged.sheetnames:
+        return
+    ws = merged["cost_return"]
+    rows = list(ws.iter_rows(values_only=True))
+    header = list(rows[0])
+    at = header.index("value_con") + 1
+    new_header = header[:at] + list(USD_COLUMNS) + header[at:]
+    index = merged.sheetnames.index("cost_return")
+    merged.remove(ws)
+    out = merged.create_sheet("cost_return", index)
+    out.append(new_header)
+    done = 0
+    for values in rows[1:]:
+        row = dict(zip(header, values))
+        usd = to_usd(row)
+        done += usd["value_trt_usd"] is not None or usd["value_con_usd"] is not None
+        out.append([usd[c] if c in usd else row.get(c) for c in new_header])
+    out.freeze_panes = "C2"
+    print(f"USD: {done} of {len(rows) - 1} cost_return rows converted (usd_note says why not)")
 
 
 def add_wb(merged, extracted):

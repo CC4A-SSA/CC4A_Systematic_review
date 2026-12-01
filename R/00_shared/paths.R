@@ -133,6 +133,9 @@ FILE_COMPARE_WB2022 <- file.path(DIR_EXTRACT_V02, "compare_wb2022.csv")
 # shared folder when CC4A_SHARED_DIR is set, not in git.
 DIR_EXTRACT_BATCHES <- file.path(DIR_WORK, "extractions", "fulltext")
 FILE_EXTRACT_STATUS <- file.path(DIR_EXTRACT_BATCHES, "status.csv")
+# The merged workbooks of checked batches plus the 2022 WB cost rows
+# (py/batch.py merge), named by their batches: merge_001-002.xlsx ...
+DIR_EXTRACT_MERGES <- file.path(DIR_EXTRACT_BATCHES, "merges")
 # Included records whose tagged practices are all out of scope: not extracted,
 # moved to "2. Rejected" in Zotero (py/batch.py scope).
 FILE_SCOPE_EXCLUDED <- file.path(DIR_EXTRACT_BATCHES, "scope_excluded.csv")
