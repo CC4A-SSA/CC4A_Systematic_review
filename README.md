@@ -239,6 +239,7 @@ script.
 | `vocab_practices.csv` | The thirteen practices in scope from `synthesis/01`, plus the practices not taken forward or out of scope, so screening can name them. Each has its code (matching `practice_id` in the schema), Crosswalk row, era-aom codes, system, definition, comparator, synonyms, and a boundary note saying where a borderline paper goes instead. |
 | `map_wb2022_practices.csv` | How the 2022 World Bank practice columns map to our practices (register v0.2), read by `R/00_prep/clean_wb2022.R`. |
 | `map_wb2022_subpractices.csv` | The sub-practice each WB row gets per practice, from the treatment text and the WB residue column; read by `py/wb2022.py`. |
+| `merge_readme.csv` | What every column of the merged workbook means and may hold, tab by tab; `py/batch.py merge` writes it into the workbook as its README sheet, with what the merge holds in each column. Add a row here when a column is added. |
 | `vocab_units.csv` | Unit codes, the dimension each belongs to, what it standardises to, and how the conversion is meant to work. |
 | `vocab_decisions.csv` | The harmonisation cache, written by step 6 and reused by it. Corrections made by hand survive the next run. |
 | `screen_overrides.csv` | Screening decisions made by a person. They outrank everything else. |

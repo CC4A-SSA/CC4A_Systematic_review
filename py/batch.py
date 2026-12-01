@@ -40,7 +40,9 @@ own folder with its own workbook, so a person can check one batch at a time.
            batches in it: merges/merge_001-002.xlsx for batches 1 and 2,
            merge_001-050.xlsx later; a gap shows (merge_001-003_005.xlsx) and
            _no_wb marks a merge without the WB rows. A rerun over the same
-           batches overwrites its file.
+           batches overwrites its file. A README sheet comes first: for each
+           tab, every column's meaning and content (catalogues/merge_readme.csv)
+           and what this merge holds in it.
 The batches, status.csv and the run output are in the shared folder
 (py/paths.py, CC4A_SHARED_DIR), not in git; the pilot list is in git.
 Reads: outputs/04_fulltext/included_records.csv
@@ -50,6 +52,7 @@ Reads: outputs/04_fulltext/included_records.csv
        catalogues/vocab_practices.csv (scope)
        data/wb_nbs_extraction_2022_cc4a.xlsx and
        catalogues/map_wb2022_subpractices.csv (merge, through py/wb2022.py)
+       catalogues/merge_readme.csv (merge: the README sheet)
 Writes: extractions/fulltext/status.csv
         extractions/fulltext/scope_excluded.csv (scope)
         extractions/fulltext/batch_NNN/papers.csv
@@ -103,6 +106,8 @@ NOT_A_PRACTICE = {"none", "other", ""}
 # The first column of every merged sheet: where the row comes from.
 CC4A_SOURCE = "CC4A 2026"
 # Sheets whose columns must match across batches in merge.
+# What each column of the merged workbook means (the README sheet).
+README_DICT = ROOT / "catalogues" / "merge_readme.csv"
 DATA_SHEETS = ("papers", "cost_return", "adoption", "carbon", "qc")
 
 
@@ -271,10 +276,71 @@ def cmd_merge(args):
         out.freeze_panes = "C2"
     if not args.no_wb:
         add_wb(merged, {r["record_id"] for r in status if int(r["batch"]) in batches})
-    target = DIR / "merges" / f"{merge_name(batches, not args.no_wb)}.xlsx"
+    name = merge_name(batches, not args.no_wb)
+    add_readme(merged, name, batches, not args.no_wb)
+    target = DIR / "merges" / f"{name}.xlsx"
     target.parent.mkdir(parents=True, exist_ok=True)
     merged.save(target)
     print(f"merged {len(batches)} batches -> {target}")
+
+
+def add_readme(merged, name, batches, with_wb):
+    """A README sheet first: what the workbook is, then for each tab every
+    column's meaning and allowed content (catalogues/merge_readme.csv) and
+    what this merge holds in it."""
+    entries = read_csv(README_DICT)
+    ws = merged.create_sheet("README", 0)
+    bold = openpyxl.styles.Font(bold=True)
+    intro = [
+        f"{name}: the CC4A cost, adoption and carbon data, built {date.today().isoformat()} "
+        "by py/batch.py merge.",
+        "Batches in it: " + ", ".join(batch_name(n) for n in batches)
+        + (" and the 2022 World Bank cost rows (cost_return only)." if with_wb else "."),
+        "Column source says where each row comes from: CC4A 2026 (our extraction, with the "
+        "paper's page and quote) or WB 2022 (the 2022 World Bank extraction: no quote or page; "
+        "replaced by our rows once a batch extracts that paper).",
+        "Rules: docs/synthesis/fulltext_extraction_rules.md. Values are as printed in the "
+        "papers: nothing is converted or calculated.",
+        "Below, for each tab, what every column means and what it may hold; 'In this merge' "
+        "counts the filled cells and lists the values when there are few.",
+    ]
+    for line in intro:
+        ws.append([line])
+    for title in merged.sheetnames[1:]:
+        sheet = merged[title]
+        cols = [c.value for c in sheet[1]]
+        values = {c: [r[i] for r in sheet.iter_rows(min_row=2, values_only=True)
+                      if r[i] not in (None, "")] for i, c in enumerate(cols)}
+        ws.append([])
+        ws.append([f"Tab {title}: {sheet.max_row - 1} rows"])
+        ws.cell(ws.max_row, 1).font = bold
+        ws.append(["column", "meaning", "content", "in this merge"])
+        for c in range(1, 5):
+            ws.cell(ws.max_row, c).font = bold
+        known = {e["column"]: e for e in entries if e["tab"] == title}
+        # The check tabs carry the data tabs' columns too; those are described
+        # once, on the data tabs, and here by an "(other columns)" line.
+        inherits = any(c.startswith("(") for c in known)
+        for col in cols:
+            e = known.get(col)
+            if e is None and inherits:
+                continue
+            if e is None:
+                print(f"README: no entry for {title}.{col} in {README_DICT.name}")
+                e = {"meaning": "", "content": ""}
+            seen = values.get(col, [])
+            distinct = sorted({str(v) for v in seen})
+            held = f"{len(seen)} filled" + (
+                ": " + " | ".join(distinct) if 0 < len(distinct) <= 12 else "")
+            ws.append([col, e["meaning"], e["content"], held])
+        for e in entries:
+            if e["tab"] == title and e["column"].startswith("("):
+                ws.append([e["column"], e["meaning"], e["content"], ""])
+    for col, width in zip("ABCD", (24, 50, 90, 50)):
+        ws.column_dimensions[col].width = width
+    for row in ws.iter_rows(min_row=1):
+        for cell in row:
+            cell.alignment = openpyxl.styles.Alignment(wrap_text=True, vertical="top")
 
 
 def merge_name(batches, with_wb=True):
