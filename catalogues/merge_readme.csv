@@ -64,6 +64,14 @@ cost_return,treatment_name,The treatment arm as the paper names it,"Text, with d
 cost_return,control_name,The control arm as the paper names it,"Text | no control (looked for, none in the paper)"
 cost_return,value_trt,Value for the treatment,"Number as printed, dot for decimals, no thousands separators, in outcome_unit"
 cost_return,value_con,Value for the control,Number as value_trt. Empty when is_incremental = yes or there is no control
+cost_return,value_trt_usd,Treatment value in US dollars,value_trt (thousand/million multiplied out) / usd_rate: the average official rate of the year(s) in measurement_year (World Bank PA.NUS.FCRF). Unit in usd_unit. Empty when not a money value or no calendar year: see usd_note
+cost_return,value_con_usd,Control value in US dollars,"As value_trt_usd, for value_con"
+cost_return,value_trt_usd2020,Treatment value in constant 2020 US dollars,value_trt_usd x US CPI 2020 / US CPI of the year(s) (World Bank FP.CPI.TOTL); use this to compare across years
+cost_return,value_con_usd2020,Control value in constant 2020 US dollars,"As value_trt_usd2020, for value_con"
+cost_return,usd_unit,Unit of the USD columns,outcome_unit with the currency replaced by USD and the denominator kept (ETB/ha -> USD/ha; XOF thousand/farm/year -> USD/farm/year)
+cost_return,usd_rate,Local currency per US dollar used,Mean of the years' annual average rates; empty for values already in USD. Rates in catalogues/fx_lcu_per_usd.csv (py/fetch_fx.py)
+cost_return,usd_years,Years whose rate (and CPI) was used,2019 | 2019-2020 (mean over the years; a season counts as its start year)
+cost_return,usd_note,Why a value was not converted,"not a money unit (ratio, %, labour) | no calendar year (Y1 model years, empty) | no <currency> rate for <year> | empty when converted"
 cost_return,value_trt_error,Spread of the treatment value,Number; its type in error_type
 cost_return,value_con_error,Spread of the control value,Number; its type in error_type
 cost_return,error_type,Type of spread,SD | SE | SEM | SED | LSD | CI95; prefixed Grouped when one value is printed for a whole column

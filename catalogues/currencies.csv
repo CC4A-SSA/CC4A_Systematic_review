@@ -1,0 +1,34 @@
+currency,wdi_country,divide_by,old_code,old_before_year,note
+USD,,1,,,US dollar; no conversion
+ETB,ETH,1,,,Ethiopian birr
+TND,TUN,1,,,Tunisian dinar
+GHS,GHA,1,GHC,2007,Ghana cedi (new cedi from July 2007; WDI gives the whole series in it)
+GHC,GHA,10000,,,Old Ghana cedi (before July 2007): 10000 GHC = 1 GHS
+KES,KEN,1,,,Kenyan shilling
+XOF,SEN,1,,,West African CFA franc (one peg for all WAEMU countries; Senegal's series)
+XAF,CMR,1,,,Central African CFA franc (one peg for all CEMAC countries; Cameroon's series)
+NGN,NGA,1,,,Nigerian naira
+RWF,RWA,1,,,Rwandan franc
+ZAR,ZAF,1,,,South African rand
+TZS,TZA,1,,,Tanzanian shilling
+UGX,UGA,1,,,Ugandan shilling
+MWK,MWI,1,,,Malawian kwacha
+ZMW,ZMB,1,ZMK,2013,Zambian kwacha (rebased 2013; WDI gives the whole series in it)
+ZMK,ZMB,1000,,,Old Zambian kwacha (before 2013): 1000 ZMK = 1 ZMW
+MZN,MOZ,1,,,Mozambican metical
+EGP,EGY,1,,,Egyptian pound
+MAD,MAR,1,,,Moroccan dirham
+DZD,DZA,1,,,Algerian dinar
+MGA,MDG,1,,,Malagasy ariary
+BIF,BDI,1,,,Burundian franc
+GMD,GMB,1,,,Gambian dalasi
+GNF,GIN,1,,,Guinean franc
+SLE,SLE,1,,,Sierra Leonean leone (WDI series)
+LRD,LBR,1,,,Liberian dollar
+SDG,SDN,1,,,Sudanese pound
+AOA,AGO,1,,,Angolan kwanza
+NAD,NAM,1,,,Namibian dollar
+BWP,BWA,1,,,Botswana pula
+LSL,LSO,1,,,Lesotho loti
+SZL,SWZ,1,,,Eswatini lilangeni
+MRU,MRT,1,,,Mauritanian ouguiya

@@ -9,6 +9,7 @@
 #        outputs/03_screen/screen_scope.csv               (through the Rmd)
 #        catalogues/crosswalk_register.csv                (through the Rmd)
 #        extractions/fulltext/ status, batch workbooks and scope_excluded.csv
+#        extractions/fulltext/merges/merge_*.xlsx            (through the Rmd)
 #                                                         (through the Rmd)
 # Writes: docs/reports/progress_report.html
 # Flags: none
