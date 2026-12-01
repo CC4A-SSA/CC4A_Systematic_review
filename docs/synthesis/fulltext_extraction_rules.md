@@ -1,6 +1,6 @@
 # Full text screening and extraction rules
 
-Version **0.3.1**, 2026-11-27. Every extracted file records the version it
+Version **0.3.2**, 2026-11-30. Every extracted file records the version it
 was made under (`rules_version`). A change to these rules is a new version,
 listed at the end, so any extraction can be traced to the rules it used.
 
@@ -76,6 +76,7 @@ the paper does not compare.
 | practice columns (`awd`, `biochar`, `rotational_grazing`, `ca_bundle`, `cover_crops`, `nutrient_mgmt_b`, `trees_in_farmlands`, `fodder_banks`, `feed_mgmt`, `silvopasture`, `dsr`, `sri`, `erw`, `boundary_plantings`, `improved_fallow`, `riparian_buffers`, `shaded_perennials`, `crop_livestock_integration`, `solar_irrigation`, `water_harvesting`, `improved_varieties`) | For each vocabulary practice the treatment has **and its control does not**: its sub-practice, from the `subpractices` column of `catalogues/vocab_practices.csv` (`nutrient_mgmt_b = isfm`, `ca_bundle = no_till_residue`), several joined by `; `; `unspecified` when the paper does not say which; `yes` for a practice with no sub-practices. Otherwise empty. A practice in both arms is not part of the contrast and is not marked. Biochar: `with_fertiliser` whenever the treatment's biochar goes on with fertiliser (whether the control gets that fertiliser shows in `other_practices`); `blend` for biochar-compost and biochar-based fertilisers. Feed management (register G1.1): `supplementation` only when the supplement is grown on the farm (fodder legumes, fodder trees); bought-in concentrates as the main lever are `supplementation_bought_in` (extracted, not pooled). Shaded perennials: the crop under the shade trees, `coffee`, `cocoa` or `tea` |
 | `feedstock` | Biochar rows only: what the char was made from, one of `crop_residue`, `manure`, `forest_residue` (wood or sawdust from forest or woodland), `wood_unspecified`, `other`, `unstated`. Practice register C2.3 excludes forest-residue feedstock: those rows are still extracted, and `forest_residue` is the flag. Empty for other rows |
 | `other_practices` | Anything else the treatment has and the control does not (mineral fertiliser, compost, irrigation, a variety not in the vocabulary), named as in the paper, always, even when it is part of an integrated package such as ISFM (compost + NPK against no fertiliser lists the NPK here). Not listed: inputs that are part of how the practice itself works (herbicide replacing tillage in no-till); their cost goes in the cost columns, as in 2022. More than one entry across the practice columns and `other_practices` means the row is a bundle |
+| `common_practices` | What both arms share that is not part of the contrast, so rows of a factorial trial can be told apart: the other factors (fertiliser regime with its dose, cropping system, rotation, the fallow before the crop), or the basal diet of a feeding trial. Named as in the paper, several joined by `; `. Never a bundle signal and never marked in a practice column. Empty when the arms share nothing worth naming |
 | `comparator_matches_vocab` | `yes` when the control is the vocabulary's comparator for `practice` (`catalogues/vocab_practices.csv`, column `comparator`), `no` when it is not (a no-fertiliser control for `nutrient_mgmt_b`), `unclear` |
 | `product`, `product_con` | Crop or animal product of the treatment and of the control (sole maize against a maize-bean intercrop) |
 | `treatment_name`, `control_name` | As the paper names them, dose included ("Biochar 10 t/ha + 45 kg N/ha"). No control in the paper: `control_name` is `no control` (so we know it was looked for) |
@@ -176,6 +177,45 @@ mention them in the paper's `notes`.
 - *Crop residue treatment* (urea-treated straw) stays in `feed_mgmt`
   (`residue_treatment`) until the practice register decides on it.
 
+**Settled at the second check of batch 1 (Namita, 30 Nov 2026)**
+
+- *Be specific about the practice.* Read the design, not only the
+  treatment names. The practice columns hold the vocabulary sub-practice
+  that makes the treatment differ from its control; `other_practices` names
+  every other component the treatment adds, with what it is made of and its
+  dose ("compost: cow dung-based compost, biochar added during composting");
+  `common_practices` names what both arms share. Two rows with different
+  treatments should not read the same across these three.
+- *Factorial trials.* The vocabulary practice is the contrast; every other
+  factor is held the same in both arms and goes in `common_practices`.
+  Tillage x cropping system (W2562627895): each tillage against
+  conventional tillage within the same cropping system, the cropping system
+  in `common_practices`. Tillage x fertiliser (W2979705580): no-till with
+  residue against conventional tillage at the same fertiliser regime, the
+  regime and the rotation in `common_practices`. Fertiliser is never the
+  practice. Zero or minimum tillage with no residue retained, or none
+  stated, is `ca_bundle = no_till` or `min_till` (strip tillage is
+  `min_till`), never `unspecified`; these are a partial bundle, extracted
+  but not pooled. Residue baled or removed is not retained. Fewer passes of
+  the plough over the whole field (ploughing twice against four times) is
+  conventional tillage in both arms: not extracted. A different full
+  tillage (flat tillage by hoe with residues buried, against ridging) is
+  practice `other`, with the tillage named in `other_practices`.
+- *Dates on every row.* When a value is not printed with its own year or
+  season, `measurement_year` (adoption: `year`) is the study period the
+  methods give: the trial seasons (`2000.1..2001.1`), the months of a
+  feeding trial (`2019`), the year the survey data were collected, the year
+  of the prices a model uses. `note` says it is the study period and gives
+  the page. Empty only when the paper gives no period at all, said in
+  `note`; never the publication year.
+- *Zero grazing* is a housing system, not a `feed_mgmt` practice: not
+  extracted.
+- *Cover crop species* go in the row's `note` when rows differ only by
+  species.
+- *Labour.* Only a printed total labour requirement (all operations) is
+  taken. Labour by operation (land preparation, planting, weeding) is not
+  extracted, and is not summed when the paper prints no total.
+
 ### adoption
 
 One row per adoption figure or adoption driver.
@@ -240,7 +280,7 @@ paper pilot is `fulltext_pilot`, under 0.1.0):
 ```json
 {
   "record_id": "W123",
-  "rules_version": "0.3.1",
+  "rules_version": "0.3.2",
   "decision": "include",
   "exclude_reason": null,
   "practices_confirmed": ["biochar"],
@@ -296,4 +336,5 @@ their labour) is a `Gross Margin` with `budget_type = partial`; it is a
 | 0.1.0 | 2026-11-16 | First version, for the 30 paper pilot |
 | 0.2.0 | 2026-11-17 | cost_return rewritten from Namita's answers to the 44 gaps: 2022 practice and cost-item columns (practices from our vocabulary), `product_con`, `animals_per_rep`, `label_in_paper`, `outcome_formula`, `is_incremental`, `comparator_matches_vocab`, `scenario`, `exchange_rate`, `budget_type`, `labour_valued`, `input_production`, `feed`, `interest`, `flag`; practice columns hold the sub-practice (vocabulary `subpractices` column); paper field `supplementary`; season and aggregate year codes; no calculated values; table > figure > text; method `table_image`; outcomes Value Cost Ratio, Labour Use, Other (named) |
 | 0.3.0 | 2026-11-24 | Practice register v0.2 (issue #23): `nutrient_mgmt_b` not taken forward, exclude reason `practice_out_of_scope`; `multistrata_shade_trees` renamed `shaded_perennials` and in scope (sub-practices coffee, cocoa, tea); `feed_mgmt` sub-practice `supplementation_bought_in`; biochar `feedstock` column |
+| 0.3.2 | 2026-11-30 | Namita's second check of batch 1: `common_practices` column (what both arms share); be specific about the practice; factorial trials (the vocabulary practice is the contrast, other factors in `common_practices`, tillage is the practice in tillage x fertiliser and tillage x cropping system trials); only printed total labour; `ca_bundle` sub-practices `no_till` and `min_till` for tillage without retained residue; fewer ploughings and zero grazing not extracted; the study period as `measurement_year` when the value has no year of its own |
 | 0.3.1 | 2026-11-27 | Namita's answers at the check of batches 1 and 2 (section 3, after cost_return): fattening gross return, before/after changes, values not paid in cash, discounted cash flows, bought-in concentrate, unitless indices, typeset tables, and four exclusion cases; crop residue treatment stays in `feed_mgmt`; the `dropped` field, set only at a person's check |

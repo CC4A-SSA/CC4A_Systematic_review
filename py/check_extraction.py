@@ -168,7 +168,7 @@ YEAR = re.compile(r"(\d{4}(\.\d)?(\.\.\d{4}(\.\d)?)?|Y\d+(\.\.Y\d+)?)?")
 # from, then the checks (CHECKS, last).
 FRONT = ("record_id", "title", "row")
 COST_COLUMNS = ("country", "site", "measurement_year", "product", "product_con",
-                "practice", *PRACTICES, "feedstock", "other_practices",
+                "practice", *PRACTICES, "feedstock", "other_practices", "common_practices",
                 "comparator_matches_vocab",
                 "outcome", "label_in_paper", "outcome_formula", "outcome_unit",
                 "is_incremental", "treatment_name", "control_name", "value_trt",

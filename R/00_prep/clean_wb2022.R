@@ -209,7 +209,7 @@ add("summary_mapping", by_rule)
 add("totals", totals)
 add("to_review", review)
 add("practice_map", rules)
-add("dropped_rows", dropped[, c("extractor", "wb_row", "StudyID", "Title", "Country",
+add("dropped_rows", dropped[, c("extractor", "wb_row", "StudyID", "Title", "DOI", "Country",
                                 "Product", "Treatment_Name", "Other_practices", "drop_reason")])
 
 for (sheet in setdiff(readxl::excel_sheets(FILE_WB2022), EXTRACTOR_SHEETS)) {
