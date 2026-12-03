@@ -158,7 +158,7 @@ ALLOWED = {
     "error_type": {"", *ERROR_TYPES, *(f"Grouped {e}" for e in ERROR_TYPES)},
     "feedstock": {"", "crop_residue", "manure", "forest_residue", "wood_unspecified", "other",
                   "unstated"},
-    "flag": {"", "paper_inconsistent", "table_image", "paper_inconsistent; table_image"},
+    "flag": {"", "paper_inconsistent", "table_image", "forage_not_fed"},
 } | {c: {"Yes", "No", "NA", ""} for c in COST_ITEMS}
 # 2019 · 2019.1 · 2019..2020 · 2019.1..2019.2 · Y3 · Y1..Y20 · empty
 YEAR = re.compile(r"(\d{4}(\.\d)?(\.\.\d{4}(\.\d)?)?|Y\d+(\.\.Y\d+)?)?")
@@ -326,7 +326,9 @@ def check_fields(row: dict, table: str, version: str) -> str:
     for col, ok in ALLOWED.items():
         value = row.get(col)
         value = "" if value is None else str(value).strip()
-        if value not in ok:
+        # Flags can be combined ("paper_inconsistent; forage_not_fed").
+        parts = set(value.split("; ")) if col == "flag" and value else {value}
+        if not parts <= ok:
             bad.append(f"{col}={value}")
     for col, ok in PRACTICE_VALUES.items():
         value = str(row.get(col) or "").strip()

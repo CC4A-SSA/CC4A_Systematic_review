@@ -5,7 +5,7 @@ papers,record_id,The paper's ID,OpenAlex work ID (W...)
 papers,title,The paper's title,Text
 papers,rules_version,Extraction rules the paper was extracted under,"0.2.0 ... 0.3.2 (docs/synthesis/fulltext_extraction_rules.md, Versions)"
 papers,decision,Full-text screening decision,include | exclude
-papers,exclude_reason,Why the paper was excluded,not_africa | no_defined_practice | no_outcome_data | only_secondary | review | practice_out_of_scope. Empty when included
+papers,exclude_reason,Why the paper was excluded,not_africa | no_defined_practice | no_outcome_data | only_secondary | review | practice_out_of_scope | pdf_problem (the saved PDF is missing, unreadable or not this paper) | duplicate (the same study as a record already extracted, which keeps the rows). Empty when included
 papers,practices_confirmed,"Practices the paper studies, after reading it","Practice codes from catalogues/vocab_practices.csv, joined by ;"
 papers,outcomes_found,Which data tabs the paper gave values for,cost_return; adoption; carbon
 papers,study_design,How the study was done,"Free text, not yet a controlled list (experiment_on_station, experiment_on_farm, household_survey, modelled ...)"
@@ -97,7 +97,7 @@ cost_return,feed,Is the cost of feed counted in the value?,"Yes (counted) | No (
 cost_return,interest,Is the cost of interest counted in the value?,"Yes (counted) | No (used but not counted) | NA (does not apply). Filled for returns, margins and ratios too: they record what was subtracted"
 cost_return,input_production,"Is the cost of making an input (biochar, compost, feed blocks) counted?",Yes | No | NA (no made input)
 cost_return,other_costs,Any other cost item counted,"Named (marketing, power, certification ...)"
-cost_return,flag,For a person to look at,paper_inconsistent (the paper's own numbers disagree; printed value kept) | table_image | year_unread (WB year code not converted) | empty
+cost_return,flag,For a person to look at,paper_inconsistent (the paper's own numbers disagree; printed value kept) | table_image | forage_not_fed (forage grown and valued but never fed to animals; observational, no control) | year_unread (WB year code not converted) | empty
 cost_return,data_type,Where the number comes from,"field_measured (trial records, observed prices) | survey_reported (farmer recall, household survey) | project_records (budgets, monitoring reports) | modelled (simulation, ex ante or bio-economic model; budgets on measured yields with assumed prices) | secondary (cited from another study). Empty on WB 2022 rows"
 cost_return,extraction_method,How the value was read,"text | table | table_image (a table that is only a picture in the PDF) | figure (read off a chart). WB 2022 rows: from the WB location (Table, Figure, Text)"
 cost_return,page,PDF page the value is on,"Page of the PDF file counting its first page as 1, not the printed page number. Empty on WB 2022 rows"
