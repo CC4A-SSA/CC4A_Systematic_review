@@ -35,7 +35,13 @@ register v0.2) is `exclude`, reason `practice_out_of_scope`.
 
 A review or meta-analysis is `exclude`, reason `review`, unless it reports
 its own pooled numbers for Africa; then it stays in and those numbers are
-extracted with `data_type = secondary`. Practices that are `not_taken_forward`
+extracted with `data_type = secondary`.
+
+Two further reasons: `pdf_problem` when the saved PDF is missing,
+unreadable or not the paper in the record (an EGUsphere comment saved as
+the preprint), and `duplicate` when the paper reports the same study and
+tables as a record already extracted, which keeps the rows; `notes` names
+that record. Practices that are `not_taken_forward`
 or `out_of_scope` in the vocabulary are recorded but do not by themselves keep
 a paper in.
 
@@ -129,7 +135,7 @@ what was subtracted.
 
 | Column | What |
 |---|---|
-| `flag` | For a person to look at: `paper_inconsistent` (the paper's own numbers disagree, such as 18.67 against 186.7; keep the printed value), `table_image` (see section 4) |
+| `flag` | For a person to look at: `paper_inconsistent` (the paper's own numbers disagree, such as 18.67 against 186.7; keep the printed value), `table_image` (see section 4), `forage_not_fed` (forage grown and valued but never fed to animals: observational rows, no control). Several flags are joined with "; " |
 
 Marginal rates of return: extracted only when the paper says which
 treatment each rate is against; never work the pairing out from the table.
@@ -215,6 +221,87 @@ mention them in the paper's `notes`.
 - *Labour.* Only a printed total labour requirement (all operations) is
   taken. Labour by operation (land preparation, planting, weeding) is not
   extracted, and is not summed when the paper prints no total.
+
+**Settled at the check of batch 3 (Namita, 2 Dec 2026)**
+
+- *Homegardens* are not `trees_in_farmlands`. A paper whose agroforestry
+  is mainly homegardens is `exclude`, reason `no_defined_practice`
+  (W3141061450).
+- *Micro-livestock* (grasscutters, rabbits) are not `feed_mgmt`. A paper
+  on feeding them is `exclude`, reason `no_defined_practice` (W2412611211,
+  W2995060891).
+- *Gross Return rows* carry the cost items of the paper's budget (the
+  `Yes`, `No` and `NA` of its cost or margin rows for the same treatment),
+  not all `No`, so a gross return can be paired with the costs it was set
+  against.
+- *Ratios coded by what was calculated.* When the printed ratio matches a
+  different cost base from the paper's own formula, the outcome code follows
+  the numbers (VCR printed as gross return over total cost is
+  `Benefit Cost Ratio (GRTC)`), the formula stays as the paper gives it, and
+  `note` records the mismatch (W4411620212).
+
+**Settled at the check of batch 4 (Namita, 2 Dec 2026)**
+
+- *Crops under a timber plantation* (ginger under teak) are forestry, not
+  `trees_in_farmlands`: `exclude`, `no_defined_practice` (W2150748701).
+- *Trees budgeted as a fallow* (years with no crop before the crop returns)
+  are `improved_fallow`, even when the paper calls them an intercrop:
+  `practice_out_of_scope` (W2076465544).
+- *Silage against hay* is a `feed_mgmt` contrast and is kept (W3133961717).
+- *A vocabulary practice inside a bundle led by an out-of-scope practice*
+  (conservation agriculture with a solar pump and drip) is kept as a bundle
+  (W4388760770).
+- *Observational values with no control* (per-plantation costs and returns
+  across shade levels) are kept, control `no control`, comparator `unclear`
+  (W1970296682). Thinning shade trees counts as dis-adoption.
+- *Carbon-credit value that no one was paid* is `Other (named)`, not a
+  return. *A biochar producer's own returns* are biochar production only:
+  not extracted (W3080935803).
+- *The sale price of an animal alone* is not extracted (W2080141225).
+
+**Settled at the check of batch 5 (Namita, 2 Dec 2026)**
+
+- *Changing the share of one feed inside two complete feedlot rations* is
+  not a `feed_mgmt` contrast: `exclude`, `no_defined_practice`
+  (W4412499928).
+- *A scenario led by a breed change* ("Holstein cows fed according to
+  their potential") is not extracted, even when feeding changes with it
+  (W1820609732).
+- *A dual-purpose legume grown to leave its residue*, its grain not in the
+  budget, is `cover_crops` (W4411290419).
+- *Values at social (shadow) prices* are `Other (named)`, not returns
+  (W2085797337). *Net benefits that count a value for crop residues* stay
+  `Gross Margin` and `Benefit Cost Ratio`, with the residue value said in
+  `note` (W2938956934).
+- *A single cost line* (feed cost only) is coded `Variable Cost`, and
+  `other_costs` names the one line it holds, so it is not mistaken for the
+  total (W1820609732).
+- *Figure values that differ from the numbers printed in the text* are
+  read as plotted and flagged `paper_inconsistent` (W4393258957).
+
+**Settled at the check of batch 6 (Namita, 2 Dec 2026)**
+
+- *Forage grown in plots and valued at a hay price but never fed* is kept
+  as observational `planted_forage` rows (control `no control`), flagged
+  `forage_not_fed` (W7163375985, W4396958505).
+- *Banana as the shade in coffee*, and taro or elephant grass cut for mulch
+  between rows as `cover_crops`, are kept (W7203790749).
+- *Balanced bought-in concentrates against the farmer's own concentrate
+  ration* stay `supplementation_bought_in` (W4225949786).
+- *A pig diet of sweet potato vine and fruit* is not a `feed_mgmt`
+  sub-practice: `exclude`, `no_defined_practice` (W2612182865).
+- *A trial where every plot is the practice and the only contrast between
+  its variants is a change of season* (no-till without residue in season A,
+  no-till on mulch in season B) has no comparison of the practice: the
+  paper is excluded, `no_defined_practice`, not kept as observational rows
+  (W4392387046, 3 Dec 2026).
+- *A margin built on a before/after change in milk value* is
+  `Other (named)`, not `Gross Margin` (W3030168291).
+- *Running totals over years* (two-year or 34-month balances) are not
+  taken when the yearly values are printed (W7203790749).
+- *Supplement feed cost* in a fattening budget is a single cost line:
+  `Variable Cost`, `other_costs` naming it (W2615085567).
+- `other_practices` never repeats the coded practice itself (W4386916544).
 
 ### adoption
 
