@@ -303,6 +303,79 @@ mention them in the paper's `notes`.
   `Variable Cost`, `other_costs` naming it (W2615085567).
 - `other_practices` never repeats the coded practice itself (W4386916544).
 
+**Settled at the check of batch 7 (Namita, 3 Dec 2026)**
+
+- *Shallower whole-field ploughing that the paper calls minimum tillage*
+  (10 or 20 cm against 30 cm ploughing) is `ca_bundle` `min_till`
+  against the deepest ploughing (W4389389553).
+- *A herbicide burndown followed by shallow tillage* is `min_till`, the
+  herbicide named in `other_practices` (W4413446458).
+- *Forage mixtures compared with the sole forage* (a legume added to a
+  planted grass, never fed): `exclude`, `no_defined_practice`
+  (W7166645923).
+- *Wood ash and lime* with biochar are other practices, not fertiliser:
+  the biochar stays `biochar_alone` (W7129779241).
+- *Price-sensitivity scenarios* the paper prints for one treatment are
+  kept, `data_type` modelled, `scenario` filled, control `no control`
+  (W7155381670).
+- *Biochar as a seed coating in pots* is not a field application:
+  `exclude`, `no_defined_practice` (W7160110803).
+- *Dates:* yields pooled over two seasons with costs priced in one year
+  take the pricing year (W7165623453, 2009); a stated "2023–2024 period"
+  is `2023..2024` (W7129779241).
+- *The same PDF saved under two records* (preprint and published
+  version): the record matching the PDF is kept, the other is
+  `duplicate` (W7168281231).
+
+**Settled at the check of batch 8 (Namita, 3 Dec 2026)**
+
+- *Pigeon pea pruned as a hedgerow* and called alley cropping by the
+  paper is `trees_in_farmlands` `alley`, even when its grain is sold
+  (W4411191096, W4313570497).
+- *Economic values found only in the abstract*, with no method, budget
+  or control: `exclude`, `no_outcome_data` (W7211938661).
+- *A cover crop inside a rotation* is paired with the same rotation
+  without the cover crop when the paper compares them (MCS soybean
+  against MS soybean, W4391939535).
+- *A legume living mulch valued as fodder* stays `cover_crops`
+  (W4301398683).
+- *Labour-only tillage papers with a doubtful area basis* are kept,
+  flagged `paper_inconsistent` (W4392205073).
+- *A macadamia–coffee intercrop* is `shaded_perennials` coffee; a
+  paper's projected years are kept, `data_type` modelled (W7164041355).
+- *Cost figures that contradict each other and the paper's tables* are
+  dropped (W4401180308).
+- *A "total variable cost" that includes land hire and tree seedlings*
+  is a full budget: Total Cost / Net Return / BCR (GRTC) (W4313570497).
+- *A partial-budget net benefit that also subtracts an establishment
+  cost* stays `Gross Margin` (W4411191096).
+- *Change rows (ΔTR, ΔTVC, ΔNR) that repeat printed level rows* are not
+  taken (W2469162511).
+- *Values printed in a table in local currency and in the text in USD*:
+  the table values are taken, the USD in `note` (W2531763885).
+
+**Settled at the check of batch 9 (Namita, 3 Dec 2026)**
+
+- *No-till whose surface cover is slashed weeds*, or where the methods
+  never state residue retention, is `no_till`, not `no_till_residue`
+  (W2586723037, W4221117797).
+- *Dried Atella* (a local brewing residue) is `supplementation`, unless
+  the paper says it was bought; swapping one bought feed for another is
+  not extracted (W4307719664, W2998891084).
+- *Enhanced rock weathering is not taken forward*: rock dust papers are
+  `exclude`, `practice_out_of_scope` (W3135780608).
+- *Forage budgets where every farm grows the same forage* compare no
+  practice: `exclude`, `no_defined_practice` (W2164643919).
+- *A grain legume clipped once with the clippings returned as manure* is
+  not a forage practice: `exclude`, `no_defined_practice` (W2252774235).
+- *"Reduced tillage" not defined further* is `min_till`; adoption
+  drivers from a probit of one practice against another are kept, the
+  `definition_used` saying so (W1503782707).
+- *A printed total labour cost identical in every arm* is kept
+  (W4307719664).
+- *The same PDF under two records in different batches*: the record
+  matching the PDF is kept, the other is `duplicate` (W4303415611).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
@@ -337,6 +410,74 @@ One row per carbon income figure.
 | `reporter` | `project_developer`, `independent_evaluation`, `registry`, `academic_study` |
 | `country`, `year` | As stated |
 
+### locations and sampling (paper level, from 0.4.0)
+
+Two paper-level fields, so the data can be mapped and so a survey figure
+can be read for what it represents. The rows keep `site` / `geography` as
+printed; the checker copies each site's location and the paper's sampling
+onto its rows in the workbooks.
+
+**`locations`**: one entry for every distinct `site` (cost_return) and
+`geography` (adoption) string the paper's rows use, with `site` spelled
+exactly as on the rows.
+
+| Field | What |
+|---|---|
+| `site` | The row string, character for character |
+| `admin1` | First-level administrative unit (region, state, province; county in Kenya), the country's current units. Several joined by `; ` when the site string covers several |
+| `admin2` | Second-level unit (zone in Ethiopia, district, LGA, sub-county). Several joined by `; `. A smaller unit printed (woreda, village, kebele) goes in `note` |
+| `admin_source` | `printed` (every admin value is named in the paper) or `inferred` (at least one is not: the paper names a place, such as a town, campus or district, and its admin unit is known without doubt; `note` says which value and from what). Empty when both admin fields are empty |
+| `lat`, `lon` | Decimal degrees, only when the paper prints coordinates for this one site (a single point or a station). Degrees-minutes-seconds are converted (S and W negative), the printed text in `quote`. Never looked up, estimated or averaged: a range, a bounding box or several points for one site string leave both empty, with the printed coordinates in `note` |
+| `location_precision` | The finest level filled: `point` (lat/lon), `admin2`, `admin1`, `country` |
+| `page`, `quote`, `note` | Where the location is printed (the coordinates when there are some, otherwise the place names). `quote` copied as in section 4 |
+
+Never infer an admin unit from coordinates (a script can do that later),
+never pick one of several places with the same name, and leave a field
+empty when in doubt. Coordinates are only ever as printed.
+
+**`sampling`**: how the farmers or households behind the paper's survey
+values were chosen, from what the authors say.
+
+| Field | What |
+|---|---|
+| `sample_representativeness` | `national` (the authors say the sample is nationally representative, or the data come from a national survey built to be, such as LSMS-ISA, DHS or a national agricultural sample survey) · `local` (a random, systematic or stratified random selection of the households or farmers inside a named area, so the figures represent that area; the area itself may have been chosen on purpose) · `not_representative` (the households or farmers themselves were chosen on purpose, by convenience or snowball, only adopters or lead farmers, or the authors say the sample is not representative) · `not_stated` (a survey whose selection of households is not described) · `not_applicable` (no sample of farmers or households: experiments, models, values cited from other studies) |
+| `sampling_area` | `local`: the area the sample represents, as printed (for example "four kebeles of Mekane Selam district", "COBA member households, CAZ and COFAV corridors"). Empty otherwise |
+| `page`, `quote`, `note` | The sentence that describes the sampling. Empty for `not_applicable` |
+
+A paper with both a trial and a survey is coded by its survey, with the
+trial named in `note`.
+
+**Settled at the location pass of batches 1 to 9 (Namita, 5 Dec 2026)**
+
+- *On-farm trials or monitoring on host farms*, however the hosts were
+  chosen, are `not_applicable`: the values are measurements, not a sample
+  of farmers. How the hosts were chosen goes in `note` (W2615085567,
+  W7162433581).
+- *Budgets from monitored farms or plots whose selection is not
+  described* are `not_stated` (W2145920064).
+- *Values taken from all adopters* (rather than a random draw) are
+  `not_representative`, even when non-adopters were drawn at random
+  (W4388760770).
+- *Coordinates printed for a town, district or study area* are not used
+  for a site inside it: lat/lon empty, the coordinates in `note`
+  (W4400786464, W4405998559).
+- *Coordinates with an obvious misprint* (latitude marked W, a missing
+  degree sign, unclear which place they belong to) are left empty, the
+  printed text in `note`; a misprint is never corrected
+  (W7163375985, W2312239246, W2634180430).
+- *A district the paper names for the whole study area* but never for a
+  given community is `inferred` for that community, and only where it
+  fits the paper's own map; where it is wrong for a sister site it is not
+  applied (W4401180308).
+- *Units named only in the reference list* are not filled; `note` lists
+  them (W4412462870).
+- *Renamed units*: keep the printed name; an inferred unit takes the name
+  at the time of the study, with the renaming in `note` (Zoundweogo in
+  Centre-Sud, renamed Nazinon in 2025; W2131756328). Matching to GADM is a
+  later script.
+- *Data from another country applied to a region*: the admin units are
+  those of the row's country, the origin in `note` (W2938956934).
+
 ## 4. Provenance, on every row
 
 | Column | What |
@@ -369,7 +510,7 @@ paper pilot is `fulltext_pilot`, under 0.1.0):
 ```json
 {
   "record_id": "W123",
-  "rules_version": "0.3.3",
+  "rules_version": "0.4.0",
   "decision": "include",
   "exclude_reason": null,
   "practices_confirmed": ["biochar"],
@@ -381,7 +522,13 @@ paper pilot is `fulltext_pilot`, under 0.1.0):
   "notes": "Judgement calls for the paper as a whole.",
   "cost_return": [ { "...": "..." } ],
   "adoption": [],
-  "carbon": []
+  "carbon": [],
+  "locations": [ { "site": "Embu, central Kenya", "admin1": "Embu", "admin2": "",
+                   "admin_source": "printed", "lat": "-0.5300", "lon": "37.4500",
+                   "location_precision": "point", "page": 3,
+                   "quote": "...", "note": "" } ],
+  "sampling": { "sample_representativeness": "not_applicable", "sampling_area": "",
+                "page": "", "quote": "", "note": "" }
 }
 ```
 
@@ -427,4 +574,5 @@ their labour) is a `Gross Margin` with `budget_type = partial`; it is a
 | 0.3.0 | 2026-11-24 | Practice register v0.2 (issue #23): `nutrient_mgmt_b` not taken forward, exclude reason `practice_out_of_scope`; `multistrata_shade_trees` renamed `shaded_perennials` and in scope (sub-practices coffee, cocoa, tea); `feed_mgmt` sub-practice `supplementation_bought_in`; biochar `feedstock` column |
 | 0.3.2 | 2026-11-30 | Namita's second check of batch 1: `common_practices` column (what both arms share); be specific about the practice; factorial trials (the vocabulary practice is the contrast, other factors in `common_practices`, tillage is the practice in tillage x fertiliser and tillage x cropping system trials); only printed total labour; `ca_bundle` sub-practices `no_till` and `min_till` for tillage without retained residue; fewer ploughings and zero grazing not extracted; the study period as `measurement_year` when the value has no year of its own |
 | 0.3.3 | 2026-12-01 | adoption `unit` (percent, fraction, count, ha, ha_per_farm, model_estimate) and `model` (the driver's regression model), so a value can be read without its free-text denominator; filled in batches 1 and 2 |
+| 0.4.0 | 2026-12-04 | Paper-level `locations` (admin1, admin2, printed coordinates, precision, admin_source printed or inferred) and `sampling` (sample_representativeness, sampling_area), from Chun's request for mapping and for reading survey figures; filled for batches 1 to 9 by a separate pass, so their `rules_version` is unchanged |
 | 0.3.1 | 2026-11-27 | Namita's answers at the check of batches 1 and 2 (section 3, after cost_return): fattening gross return, before/after changes, values not paid in cash, discounted cash flows, bought-in concentrate, unitless indices, typeset tables, and four exclusion cases; crop residue treatment stays in `feed_mgmt`; the `dropped` field, set only at a person's check |

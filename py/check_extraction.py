@@ -29,6 +29,12 @@ check (a "dropped" field giving the reason) go on the dropped sheet and are
 not checked; their second-reader findings are left off. Each data sheet runs
 record_id, title, row; where and what (country, product); the practices; the
 outcome with its values; costs; page and quote; the checks last.
+From rules 0.4.0 a paper carries `locations` (admin1, admin2, printed
+coordinates for each site/geography string) and `sampling` (how the
+surveyed households were chosen). Each row gets its site's location and the
+paper's sampling as columns; the locations sheet lists every entry with its
+quote and check_location; the papers sheet gets the sampling with its quote
+and check_sampling (also naming row sites that have no location entry).
 The batches (--batch) and the PDFs are in the shared folder (py/paths.py,
 CC4A_SHARED_DIR); the pilot and fulltext_v02 rounds are in git.
 Reads: extractions/<round>/<record_id>.json
@@ -37,7 +43,8 @@ Reads: extractions/<round>/<record_id>.json
        outputs/04_fulltext/included_records.csv (titles)
        catalogues/vocab_practices.csv (sub-practices, scope)
 Writes: extractions/<round>/checked.xlsx   papers, cost_return, adoption,
-          carbon, to_check (figure and picture-table values), qc, problems
+          carbon, locations, to_check (figure and picture-table values), qc,
+          problems
         extractions/<round>/checked_out_of_scope.xlsx   cost_return, adoption,
           carbon rows whose practices are all out of scope
 Run with:
@@ -167,7 +174,16 @@ YEAR = re.compile(r"(\d{4}(\.\d)?(\.\.\d{4}(\.\d)?)?|Y\d+(\.\.Y\d+)?)?")
 # practices, the outcome with its values, the costs, where the value came
 # from, then the checks (CHECKS, last).
 FRONT = ("record_id", "title", "row")
-COST_COLUMNS = ("country", "site", "measurement_year", "product", "product_con",
+# Paper-level location and sampling (rules 0.4.0), copied onto the rows: each
+# site's location after its site/geography column, the paper's sampling after.
+LOCATION_COLUMNS = ("admin1", "admin2", "lat", "lon", "location_precision", "admin_source")
+SAMPLING_COLUMNS = ("sample_representativeness", "sampling_area")
+LOCATION_FIELDS = ("site", *LOCATION_COLUMNS, "page", "quote", "note")
+REPRESENTATIVENESS = {"national", "local", "not_representative", "not_stated",
+                      "not_applicable"}
+PRECISION = {"point", "admin2", "admin1", "country"}
+COST_COLUMNS = ("country", "site", *LOCATION_COLUMNS, *SAMPLING_COLUMNS,
+                "measurement_year", "product", "product_con",
                 "practice", *PRACTICES, "feedstock", "other_practices", "common_practices",
                 "comparator_matches_vocab",
                 "outcome", "label_in_paper", "outcome_formula", "outcome_unit",
@@ -179,10 +195,12 @@ COST_COLUMNS = ("country", "site", "measurement_year", "product", "product_con",
                 "flag")
 TABLE_COLUMNS = {
     "cost_return": COST_COLUMNS,
-    "adoption": ("country", "geography", "year", "practice", "kind", "measure",
+    "adoption": ("country", "geography", *LOCATION_COLUMNS, *SAMPLING_COLUMNS, "year",
+                 "practice", "kind", "measure",
                  "definition_used", "ever_vs_current", "value", "unit", "denominator",
                  "sample_size", "driver", "model", "significant", "context"),
-    "carbon": ("country", "year", "practice", "project_name", "measure", "value", "unit",
+    "carbon": ("country", *SAMPLING_COLUMNS, "year", "practice", "project_name", "measure",
+               "value", "unit",
                "share_basis", "payment_form", "reporter"),
 }
 
@@ -346,6 +364,54 @@ def check_fields(row: dict, table: str, version: str) -> str:
     return "; ".join(bad) or "ok"
 
 
+def check_location(loc: dict, pdf: "Pdf") -> str:
+    """A location entry (rules 0.4.0): allowed precision and admin_source,
+    precision matching the filled fields, decimal coordinates inside Africa's
+    bounds, its quote on its page."""
+    bad = []
+    prec, lat, lon = loc.get("location_precision"), str(loc.get("lat") or ""), \
+        str(loc.get("lon") or "")
+    if prec not in PRECISION:
+        bad.append(f"location_precision={prec}")
+    if bool(lat) != bool(lon):
+        bad.append("only one of lat/lon")
+    elif lat:
+        if not (re.fullmatch(r"-?\d{1,2}(\.\d+)?", lat) and re.fullmatch(r"-?\d{1,3}(\.\d+)?", lon)):
+            bad.append(f"lat/lon not decimal: {lat}, {lon}")
+        elif not (-36 <= float(lat) <= 38 and -26 <= float(lon) <= 64):
+            bad.append(f"lat/lon outside Africa: {lat}, {lon}")
+        if prec != "point":
+            bad.append("lat/lon filled but precision not point")
+    elif prec == "point":
+        bad.append("precision point without lat/lon")
+    if prec in ("admin1", "admin2") and not loc.get(prec):
+        bad.append(f"precision {prec} without {prec}")
+    has_admin = bool(loc.get("admin1") or loc.get("admin2"))
+    if has_admin and loc.get("admin_source") not in ("printed", "inferred"):
+        bad.append(f"admin_source={loc.get('admin_source')}")
+    if loc.get("quote"):
+        found = pdf.find_quote(loc["quote"], int(loc.get("page") or 0))
+        if found != "found":
+            bad.append(f"quote {found}")
+    return "; ".join(bad) or "ok"
+
+
+def check_sampling(sm: dict, pdf: "Pdf") -> str:
+    bad = []
+    rep = sm.get("sample_representativeness")
+    if rep not in REPRESENTATIVENESS:
+        bad.append(f"sample_representativeness={rep}")
+    if (rep == "local") != bool(sm.get("sampling_area")):
+        bad.append("sampling_area must be filled for local and only for local")
+    if rep != "not_applicable" and not sm.get("quote"):
+        bad.append("no sampling quote")
+    if sm.get("quote"):
+        found = pdf.find_quote(sm["quote"], int(sm.get("page") or 0))
+        if found != "found":
+            bad.append(f"quote {found}")
+    return "; ".join(bad) or "ok"
+
+
 def cell(value):
     if isinstance(value, (list, dict)):
         value = "; ".join(map(str, value)) if isinstance(value, list) else json.dumps(value)
@@ -425,7 +491,7 @@ def main():
 
     papers, clean, problems, by_eye, qc = [], {t: [] for t in TABLES}, [], [], []
     scoped_out = {t: [] for t in TABLES}
-    dropped = []
+    dropped, locations = [], []
     in_scope = in_scope_practices()
     title_of = titles(args.dir)
     paths = sorted(args.dir.glob(f"{args.record or '*'}.json"))
@@ -437,11 +503,22 @@ def main():
         counts = {}
         paper_out = paper_out_of_scope(ex, in_scope)
         skip = set()
+        place = {loc.get("site") or "": loc for loc in ex.get("locations") or []}
+        sm = ex.get("sampling") or {}
+        sampled = {c: sm.get(c, "") for c in SAMPLING_COLUMNS}
+        if ex.get("decision") == "include":
+            for loc in ex.get("locations") or []:
+                locations.append({"record_id": rid, "title": title,
+                                  **{c: loc.get(c, "") for c in LOCATION_FIELDS},
+                                  "check_location": check_location(loc, pdf)})
         for table in TABLES:
             rows = ex.get(table) or []
             counts[table] = sum(not r.get("dropped") for r in rows)
             for i, row in enumerate(rows, 1):
-                row = {"record_id": rid, "title": title, "row": i, **row}
+                key = row.get({"cost_return": "site", "adoption": "geography"}.get(table, ""))
+                where = {c: (place.get(key or "") or {}).get(c, "") for c in LOCATION_COLUMNS}
+                row = {"record_id": rid, "title": title, "row": i, **row, **sampled,
+                       **(where if table != "carbon" else {})}
                 if row.get("dropped"):
                     dropped.append({"table": table, **row})
                     skip.add((table, i))
@@ -466,14 +543,33 @@ def main():
                     by_eye.append({"table": table, "person_value": None,
                                    "person_ok": None, **row})
         review = read_qc(args.dir / "qc" / f"{rid}.json", ex, qc, skip, title)
+        sampling = {}
+        if ex.get("decision") == "include":
+            sampling = {**sampled, "sampling_page": sm.get("page", ""),
+                        "sampling_quote": sm.get("quote", ""),
+                        "sampling_note": sm.get("note", ""),
+                        "check_sampling": check_sampling(sm, pdf) if sm else "missing"}
+            used = {r.get("site") or "" for r in ex.get("cost_return") or []
+                    if not r.get("dropped")} | \
+                   {r.get("geography") or "" for r in ex.get("adoption") or []
+                    if not r.get("dropped")}
+            if place and used - set(place):
+                sampling["check_sampling"] += "; sites without a location: " + \
+                    " | ".join(sorted(used - set(place)))
         papers.append({"title": title} | {k: ex.get(k) for k in PAPER_FIELDS} |
-                      {f"n_{t}": counts[t] for t in TABLES} | review)
+                      {f"n_{t}": counts[t] for t in TABLES} | sampling | review)
 
     if args.record:
         for p in problems:
             print(f"{p['table']} row {p['row']}: quote {p['check_quote']}, "
                   f"numbers {p['check_numbers']}, cell {p['check_cell']}, "
                   f"fields {p['check_fields']}")
+        for loc in locations:
+            if loc["check_location"] != "ok":
+                print(f"location [{loc['site']}]: {loc['check_location']}")
+        for p in papers:
+            if p.get("check_sampling") not in (None, "ok"):
+                print(f"sampling: {p['check_sampling']}")
         print(f"{sum(len(v) for v in clean.values())} rows pass, {len(problems)} problems")
         return
 
@@ -483,6 +579,8 @@ def main():
     for table in TABLES:
         write_sheet(wb, table, clean[table], (*FRONT, *TABLE_COLUMNS[table], *PROVENANCE),
                     CHECKS)
+    write_sheet(wb, "locations", locations, ("record_id", "title", *LOCATION_FIELDS),
+                ("check_location",))
     ws, cols = write_sheet(wb, "to_check", by_eye,
                            ("record_id", "title", "table", "row", "person_value",
                             "person_ok", "page", "locator", "quote"), CHECKS)
