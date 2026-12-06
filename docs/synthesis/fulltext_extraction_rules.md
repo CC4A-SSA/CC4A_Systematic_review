@@ -135,7 +135,7 @@ what was subtracted.
 
 | Column | What |
 |---|---|
-| `flag` | For a person to look at: `paper_inconsistent` (the paper's own numbers disagree, such as 18.67 against 186.7; keep the printed value), `table_image` (see section 4), `forage_not_fed` (forage grown and valued but never fed to animals: observational rows, no control). Several flags are joined with "; " |
+| `flag` | For a person to look at: `paper_inconsistent` (the paper's own numbers disagree, such as 18.67 against 186.7; keep the printed value), `table_image` (see section 4), `forage_not_fed` (forage grown and valued but never fed to animals: observational rows, no control), `integrity_concern` (signs the paper may not be genuine, such as accepted before received or values repeated across unrelated quantities; the rows are kept so the paper can be filtered out). Several flags are joined with "; " |
 
 Marginal rates of return: extracted only when the paper says which
 treatment each rate is against; never work the pairing out from the table.
@@ -375,6 +375,91 @@ mention them in the paper's `notes`.
   (W4307719664).
 - *The same PDF under two records in different batches*: the record
   matching the PDF is kept, the other is `duplicate` (W4303415611).
+
+**Settled at the check of batch 10 (Namita, 6 Dec 2026)**
+
+- *Bamboo as the main product with food crops between its rows* is a
+  plantation, as crops under a timber plantation: `exclude`,
+  `practice_out_of_scope` (W3022181640).
+- *Biochar factorial trials* pair each biochar treatment with the same
+  fertiliser and amendment level without biochar, never all with the zero
+  control (W7128004813).
+- *Vermicompost, bokashi or compost applied with biochar* counts as
+  fertiliser: `with_fertiliser` (W4413745194, W7128004813).
+- *An industrial brewing residue* (brewer's spent grain) follows the
+  Atella rule: `supplementation` unless the paper says it was bought; a
+  market price used to value it is not "bought" (W4281668139).
+- *Levels printed for the same farmers before and after* are kept as
+  treatment (after) against control (before), `comparator_matches_vocab`
+  `no` (W7162452532).
+- *Use shares read from a rating or perceived-effectiveness table* are
+  not adoption; nor is a joined item ("cover crops and shade trees") from
+  a list of practices "available" (W7162452532, W7162441337).
+- *A paper that may not be genuine* (accepted before received, values
+  repeated across unrelated quantities) is kept with flag
+  `integrity_concern` (W7169650774).
+- *A paper that calls its analysis partial budgeting and counts variable
+  costs only* is `budget_type` `partial`, even when the variable costs
+  include inputs common to every arm (W2156825958, W4297359984).
+- *A grass barrier valued as fodder but never fed* is `feed_mgmt`
+  `planted_forage`, flagged `forage_not_fed` (W2156825958).
+- *An MRR the paper's own dominance rule marks dominated* is left empty,
+  "dominated" in the note; price-sensitivity curves are not read off
+  (W2156825958).
+- *A "NPV" that is only the discounted gross return* is not taken
+  (W4297359984).
+- *A stratified random draw from every farmer of a kind in the country*
+  (all 444 dairy farmers) is `national` (W1926784474).
+- *An "abstract-only" notice saved as the PDF* is `pdf_problem`
+  (W7135071021).
+
+**Settled at the check of batch 11 (auto, 6 Dec 2026; for Namita's review, see batch_011/decisions.md)**
+
+- *A ratio built on a single cost line* (feed cost as a percentage of
+  milk income) keeps the ratio code (`Cost Benefit Ratio (VCGR)`), with
+  `other_costs` naming the one line (W3026363328).
+- *An "income" or "profit" whose subtracted costs are never stated* is
+  `Other (named)`, `costs_unknown` Yes, not `Net Return` (W4307122590,
+  W2991597000).
+- *"Practised" with no time reference* is `ever_vs_current` `unstated`
+  (W7211931300, W2564068965).
+- *Money values only from a non-African case*, in a paper whose African
+  case is descriptive: `exclude`, `no_outcome_data` (W4321442903).
+- *A practice cluster defined by a second, non-vocabulary practice*
+  (feeds + manure, where many non-adopters also feed) has the vocabulary
+  practice in both arms: the cluster rows are not extracted (W7202189361).
+- *Fruit or olive orchards planted on cropland* as the main product are
+  plantations, as bamboo (batch 10): rows not extracted (W1574444650).
+
+**Settled at the check of batch 12 (auto, 6 Dec 2026; for Namita's review, see batch_012/decisions.md)**
+
+- *A "return to labour" printed as crop yield per man-day* (kg coffee
+  per man-day) is a physical productivity: `Other (named)`, not `Return
+  to Labour` (W2582452341).
+- *A 0/1 variable the paper names as training in a practice* ("trained
+  in silage making") is not adoption: not taken (W2771645829).
+- *Shares of farmers at each level of a use-frequency scale* (always,
+  often, rarely) are kept as separate rate rows; mean scores on a
+  frequency scale are not taken (W7108079258, W2771645829).
+- *Treatment effects matched on survey data* (PSM ATT) are `data_type`
+  `modelled`, as in W1503782707 (W3127371844).
+
+**Settled at the check of batch 13 (auto, 06 Dec 2026; for Namita's review, see batch_013/decisions.md)**
+
+- *An approximate point value* ("environ 20 %") is kept as printed, with "approximate" in `note`. Bounds ("plus de 90 %") are not taken, as ranges are not, and nor are word approximations with no numeral ("une cinquantaine") (W1956344097, W2240191307).
+- *A "discontinuous use" share that is the complement of current use over all farmers*, never-users included, is not disadoption: not taken (W2462925081).
+- *Model scenarios that change the feed and share an assumed milk-yield goal* are kept as bundles against the baseline, with the yield assumption in `other_practices`. The breed rule applies only when a practice change other than feeding leads the scenario (W2899579703).
+- *Tied ridges* are in-field water harvesting (`out_of_scope`). A paper whose only other contrast is ridging against flat tillage (practice `other`) is `exclude`, `practice_out_of_scope` (W7113190546).
+
+**Settled at the check of batch 14 (auto, 06 Dec 2026; for Namita's review, see batch_014/decisions.md)**
+
+- *Scattered fruit trees at low density in a crop field* (10 mango or 60 coconut trees/ha in maize, maize the land use) are `trees_in_farmlands` `parkland`, even when fruit becomes most of the revenue. A separate block or orchard of fruit trees (twinning plots, macadamia orchards underplanted with crops) is a plantation, as in batch 11 (W2615784705, W4415424653).
+- *One value printed for a span of model years* ("Years 2-4", the same in each year) is coded with the span (`Y2..Y4`), and the note says it is a per-year value, not a sum or an average (W2615784705).
+
+**Settled at the check of batch 15 (auto, 06 Dec 2026; for Namita's review, see batch_015/decisions.md)**
+
+- *A forage grass intercropped in a grain crop and cut, never fed* (oat rows in faba bean) is neither `cover_crops` nor `feed_mgmt`, as the harvested legume in a crop (batch 1): `exclude`, `no_defined_practice`. The forage_not_fed rule covers sole forage plots and barriers only (W2599257848).
+- *An end-of-project adoption area that the project estimated farmers would reach* is kept, `data_type` `modelled`, as projected years are (W2557117713).
 
 ### adoption
 

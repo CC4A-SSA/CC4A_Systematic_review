@@ -165,7 +165,7 @@ ALLOWED = {
     "error_type": {"", *ERROR_TYPES, *(f"Grouped {e}" for e in ERROR_TYPES)},
     "feedstock": {"", "crop_residue", "manure", "forest_residue", "wood_unspecified", "other",
                   "unstated"},
-    "flag": {"", "paper_inconsistent", "table_image", "forage_not_fed"},
+    "flag": {"", "paper_inconsistent", "table_image", "forage_not_fed", "integrity_concern"},
 } | {c: {"Yes", "No", "NA", ""} for c in COST_ITEMS}
 # 2019 · 2019.1 · 2019..2020 · 2019.1..2019.2 · Y3 · Y1..Y20 · empty
 YEAR = re.compile(r"(\d{4}(\.\d)?(\.\.\d{4}(\.\d)?)?|Y\d+(\.\.Y\d+)?)?")
@@ -453,6 +453,10 @@ def read_qc(path: Path, ex: dict, out: list, skip: set = frozenset(),
                     "extracted": ex.get("decision"), "why": q.get("decision_note")})
     for i in q.get("issues") or []:
         rows = ex.get(i.get("table")) or []
+        if isinstance(rows, dict):  # "sampling" is one paper-level entry, not a list
+            rows = [rows]
+        elif not isinstance(rows, list):  # a paper-level field such as "decision"
+            rows = []
         n = i.get("row")
         if isinstance(n, int) and (i.get("table"), n + 1) in skip:
             continue
