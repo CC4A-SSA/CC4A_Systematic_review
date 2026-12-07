@@ -532,6 +532,11 @@ mention them in the paper's `notes`.
 - *Programme counts from unpublished ministry or project monitoring reports that a thesis collected as its own secondary data* (district CA reports, "Unpublished" in the references) are `project_records`, and the paper stays in; a figure quoted from a published report remains `only_secondary`, as batch 28 (W2587156763).
 - *A practice share whose base is all land in a region* (cocoa agroforestry as 18% of total state land cover) is kept as `share_area` with the base in `denominator` and a note not to pool it with shares of farm or crop land; the share of the crop's own land is the adoption figure (W4407111456).
 
+**Settled at the check of batch 30 (auto, 07 Dec 2026; for Namita's review, see batch_030/decisions.md)**
+
+- *"Conservation tillage" that the paper defines only as mulching* (crop residue, grass or manure as soil cover, with no reduction of tillage described, even when the stated aim is to minimise soil disturbance) is not `ca_bundle`: the rows are not taken, as mulch alone (batch 25). A tillage the paper describes (stubble tilled in, batch 25) stays `min_till_residue` (W7117784435).
+- *Programme farms that the paper says discontinued the practice during a study* (and were replaced) are kept as a `disadoption` count, never a share, with a note that it may be study attrition (W4296123576).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
