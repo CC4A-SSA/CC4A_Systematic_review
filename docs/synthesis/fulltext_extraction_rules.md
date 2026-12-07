@@ -527,6 +527,11 @@ mention them in the paper's `notes`.
 - *A "dominant system" share in a table of agroforestry farms* (agrosilviculture 77-100% of cocoa AFS orchards, the alternatives other agroforestry types) splits the practice's users between variants, as batch 20: not adoption (W7203948207).
 - *A driver that cannot vary in the sample* (Sex in an all-women sample, absent from the model) is kept as printed with a note, as part of the paper's integrity concern, not dropped (W7160592635).
 
+**Settled at the check of batch 29 (auto, 07 Dec 2026; for Namita's review, see batch_029/decisions.md)**
+
+- *Programme counts from unpublished ministry or project monitoring reports that a thesis collected as its own secondary data* (district CA reports, "Unpublished" in the references) are `project_records`, and the paper stays in; a figure quoted from a published report remains `only_secondary`, as batch 28 (W2587156763).
+- *A practice share whose base is all land in a region* (cocoa agroforestry as 18% of total state land cover) is kept as `share_area` with the base in `denominator` and a note not to pool it with shares of farm or crop land; the share of the crop's own land is the adoption figure (W4407111456).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
