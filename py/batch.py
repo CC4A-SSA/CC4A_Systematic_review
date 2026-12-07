@@ -44,7 +44,11 @@ own folder with its own workbook, so a person can check one batch at a time.
            tab, every column's meaning and content (catalogues/merge_readme.csv)
            and what this merge holds in it. cost_return gets US dollar columns
            after value_con (py/usd.py): at the year's average rate and in
-           constant 2020 USD.
+           constant 2020 USD. A for_a_person tab lists every point the
+           resolver agent left for a person (left_for_a_person.md), one row
+           each, with empty decision columns; decisions already typed into
+           the previous merge's tab are carried over (matched on the issue
+           text), so a new merge does not lose them.
 The batches, status.csv and the run output are in the shared folder
 (py/paths.py, CC4A_SHARED_DIR), not in git; the pilot list is in git.
 Reads: outputs/04_fulltext/included_records.csv
@@ -55,6 +59,9 @@ Reads: outputs/04_fulltext/included_records.csv
        data/wb_nbs_extraction_2022_cc4a.xlsx and
        catalogues/map_wb2022_subpractices.csv (merge, through py/wb2022.py)
        catalogues/merge_readme.csv (merge: the README sheet)
+       extractions/fulltext/left_for_a_person.md (merge: the for_a_person tab)
+       extractions/fulltext/merges/merge_*.xlsx (merge: the latest one's
+       for_a_person decisions, carried over)
        catalogues/currencies.csv, fx_lcu_per_usd.csv, us_cpi.csv (merge:
        US dollar columns, through py/usd.py)
 Writes: extractions/fulltext/status.csv
@@ -74,6 +81,7 @@ import argparse
 import csv
 import json
 import random
+import re
 import sys
 from datetime import date
 
@@ -115,6 +123,12 @@ CC4A_SOURCE = "CC4A 2026"
 # What each column of the merged workbook means (the README sheet).
 README_DICT = ROOT / "catalogues" / "merge_readme.csv"
 DATA_SHEETS = ("papers", "cost_return", "adoption", "carbon", "qc")
+# What the resolver agent could not settle, batch by batch (merge: for_a_person).
+LEFT_FOR_A_PERSON = DIR / "left_for_a_person.md"
+PERSON_COLUMNS = ("item_id", "batch", "record_ids", "issue", "decision", "decided_by",
+                  "decided_on", "note")
+# Filled in by a person in the merged workbook; carried over to the next merge.
+PERSON_DECISION = ("decision", "decided_by", "decided_on", "note")
 
 
 def read_csv(path):
@@ -284,11 +298,80 @@ def cmd_merge(args):
         add_wb(merged, {r["record_id"] for r in status if int(r["batch"]) in batches})
     add_usd(merged)
     name = merge_name(batches, not args.no_wb)
-    add_readme(merged, name, batches, not args.no_wb)
     target = DIR / "merges" / f"{name}.xlsx"
+    add_for_a_person(merged, target)
+    add_readme(merged, name, batches, not args.no_wb)
     target.parent.mkdir(parents=True, exist_ok=True)
     merged.save(target)
     print(f"merged {len(batches)} batches -> {target}")
+
+
+def person_items():
+    """The points in left_for_a_person.md, one per top-level bullet under a
+    "## Batch N" heading; sub-bullets join their parent. Lines in brackets
+    ("(nothing)", notes on tooling) are not points."""
+    if not LEFT_FOR_A_PERSON.exists():
+        return []
+    items, batch = [], None
+    for line in LEFT_FOR_A_PERSON.read_text(encoding="utf-8").splitlines():
+        head = re.match(r"## Batch (\d+)", line)
+        if head:
+            batch = int(head.group(1))
+        elif (
+            batch is not None and line.startswith("- ") and not line[2:].startswith("(")
+        ):
+            items.append({"batch": batch_name(batch), "issue": line[2:].strip()})
+        elif batch is not None and re.match(r"\s+- ", line) and items:
+            items[-1]["issue"] += "\n" + line.strip()
+    count: dict[str, int] = {}
+    for it in items:
+        count[it["batch"]] = count.get(it["batch"], 0) + 1
+        it["item_id"] = f"{it['batch'].replace('batch_', 'b')}-{count[it['batch']]:02d}"
+        it["record_ids"] = "; ".join(dict.fromkeys(re.findall(r"W\d{5,}", it["issue"])))
+    return items
+
+
+def add_for_a_person(merged, target):
+    """The for_a_person tab: the points left for a person, with the decisions
+    already typed into the latest earlier merge (or this merge's own file)
+    carried over by issue text."""
+    items = person_items()
+    if not items:
+        return
+    earlier = sorted(
+        (target.parent).glob("merge_*.xlsx"), key=lambda p: p.stat().st_mtime
+    )
+    kept: dict[str, dict] = {}
+    for path in earlier[-1:]:
+        wb = openpyxl.load_workbook(path, read_only=True)
+        if "for_a_person" in wb.sheetnames:
+            rows = list(wb["for_a_person"].iter_rows(values_only=True))
+            for row in rows[1:]:
+                r = dict(zip(rows[0], row))
+                if any(r.get(c) for c in PERSON_DECISION):
+                    kept[r["issue"]] = r
+        wb.close()
+    at = (
+        merged.sheetnames.index("qc") + 1
+        if "qc" in merged.sheetnames
+        else len(merged.sheetnames)
+    )
+    ws = merged.create_sheet("for_a_person", at)
+    ws.append(PERSON_COLUMNS)
+    for it in items:
+        old = kept.get(it["issue"], {})
+        ws.append(
+            [old.get(c) if c in PERSON_DECISION else it.get(c) for c in PERSON_COLUMNS]
+        )
+    ws.freeze_panes = "E2"
+    for col, width in zip("ABCDEFGH", (10, 11, 26, 100, 30, 12, 12, 40)):
+        ws.column_dimensions[col].width = width
+    wrap = openpyxl.styles.Alignment(wrap_text=True, vertical="top")
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = wrap
+    n_kept = sum(it["issue"] in kept for it in items)
+    print(f"for_a_person: {len(items)} points ({n_kept} with decisions carried over)")
 
 
 def add_readme(merged, name, batches, with_wb):

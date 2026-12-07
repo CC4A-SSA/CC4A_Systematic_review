@@ -13,6 +13,12 @@ papers,countries,Countries of the study sites,"ISO3 codes, joined by ;"
 papers,pages_read,Pages in the PDF,Whole number
 papers,supplementary,Supplementary material the paper cites,Empty | cited_not_found | cited_found with its URL
 papers,notes,Judgement calls on the paper as a whole,"Free text, with each QC round's changes in [brackets]"
+papers,sample_representativeness,What the paper's farmer or household sample represents (paper level),"national (said to be nationally representative, or a national survey built to be) | local (random selection of households inside a named area; that area in sampling_area) | not_representative (households chosen on purpose, by convenience, only adopters) | not_stated (survey, selection not described) | not_applicable (no farmer sample: experiments, models). Empty = paper not yet coded"
+papers,sampling_area,"The area a local sample represents, as printed",Text; only for local
+papers,sampling_page,Page of the sampling description,PDF page number
+papers,sampling_quote,The sentence describing how households were chosen,Copied from the page
+papers,sampling_note,Judgement calls on the sampling,Free text
+papers,check_sampling,Are the sampling fields allowed and is the quote on its page? Also names row sites with no location,ok | what is wrong | missing (paper not yet coded)
 papers,n_adoption,Adoption rows kept for the paper,"Count, after rows dropped at QC"
 papers,n_carbon,Carbon rows kept for the paper,Count
 papers,n_cost_return,Cost and return rows kept for the paper,Count
@@ -26,6 +32,14 @@ cost_return,title,The paper's title,Text
 cost_return,row,Row number within the paper,Whole number; with record_id it finds the row in the extraction file. WB 2022 rows: the WB RowID
 cost_return,country,Country of the site,"ISO3 code (KEN, ETH ...)"
 cost_return,site,Site as printed,Text
+cost_return,admin1,"First-level administrative unit of the site (region, state, province; county in Kenya)",Name; several joined by ;. Printed or inferred (admin_source). Empty when the paper does not say
+cost_return,admin2,"Second-level administrative unit (zone in Ethiopia, district, LGA, sub-county)","Name; several joined by ;. Smaller units (woreda, village) are in the locations tab note"
+cost_return,lat,"Latitude of the site, only as printed in the paper",Decimal degrees (S negative). Never looked up or estimated
+cost_return,lon,"Longitude of the site, only as printed in the paper",Decimal degrees (W negative). Never looked up or estimated
+cost_return,location_precision,Finest location level known for the site,point | admin2 | admin1 | country
+cost_return,admin_source,Whether the admin units are named in the paper,"printed | inferred (at least one unit taken from a named place, e.g. a town; see the locations tab note) | empty"
+cost_return,sample_representativeness,What the paper's farmer or household sample represents (paper level),"national (said to be nationally representative, or a national survey built to be) | local (random selection of households inside a named area; that area in sampling_area) | not_representative (households chosen on purpose, by convenience, only adopters) | not_stated (survey, selection not described) | not_applicable (no farmer sample: experiments, models). Empty = paper not yet coded"
+cost_return,sampling_area,"The area a local sample represents, as printed",Text; only for local
 cost_return,measurement_year,Year or season the value is for,"2019 (a year) | 2019.1, 2019.2 (first, second season starting in 2019) | 2019..2020 (aggregated over those years) | 2019.1..2020.2 (aggregated over those seasons) | Y1, Y2 (model years) | empty (the paper gives no period; note says so). A value with no year of its own gets the study period from the methods (note gives the page). Never the publication year. WB 2022 rows: converted from the WB code, kept in wb_measurement_year"
 cost_return,product,Crop or animal product of the treatment,"As printed (maize, goats, milk ...)"
 cost_return,product_con,Crop or animal product of the control,"As printed; differs from product in, e.g., sole maize against a maize-bean intercrop"
@@ -123,6 +137,14 @@ adoption,title,The paper's title,Text
 adoption,row,Row number within the paper,Whole number; with record_id it finds the row in the extraction file. WB 2022 rows: the WB RowID
 adoption,country,Country,ISO3 code
 adoption,geography,Area the figure covers,"As printed (district, region, project area)"
+adoption,admin1,"First-level administrative unit of the site (region, state, province; county in Kenya)",Name; several joined by ;. Printed or inferred (admin_source). Empty when the paper does not say
+adoption,admin2,"Second-level administrative unit (zone in Ethiopia, district, LGA, sub-county)","Name; several joined by ;. Smaller units (woreda, village) are in the locations tab note"
+adoption,lat,"Latitude of the site, only as printed in the paper",Decimal degrees (S negative). Never looked up or estimated
+adoption,lon,"Longitude of the site, only as printed in the paper",Decimal degrees (W negative). Never looked up or estimated
+adoption,location_precision,Finest location level known for the site,point | admin2 | admin1 | country
+adoption,admin_source,Whether the admin units are named in the paper,"printed | inferred (at least one unit taken from a named place, e.g. a town; see the locations tab note) | empty"
+adoption,sample_representativeness,What the paper's farmer or household sample represents (paper level),"national (said to be nationally representative, or a national survey built to be) | local (random selection of households inside a named area; that area in sampling_area) | not_representative (households chosen on purpose, by convenience, only adopters) | not_stated (survey, selection not described) | not_applicable (no farmer sample: experiments, models). Empty = paper not yet coded"
+adoption,sampling_area,"The area a local sample represents, as printed",Text; only for local
 adoption,year,Year of the figure,"As printed (2003/4, 2019); the study period when the figure has none of its own; never the publication year"
 adoption,practice,The practice adopted,Practice code from catalogues/vocab_practices.csv
 adoption,kind,What the row is,rate (how many adopt) | driver (what changes adoption) | disadoption
@@ -154,6 +176,8 @@ carbon,record_id,The paper's ID,OpenAlex work ID (W...). WB 2022 rows whose DOI 
 carbon,title,The paper's title,Text
 carbon,row,Row number within the paper,Whole number; with record_id it finds the row in the extraction file. WB 2022 rows: the WB RowID
 carbon,country,Country,ISO3 code
+carbon,sample_representativeness,What the paper's farmer or household sample represents (paper level),"national (said to be nationally representative, or a national survey built to be) | local (random selection of households inside a named area; that area in sampling_area) | not_representative (households chosen on purpose, by convenience, only adopters) | not_stated (survey, selection not described) | not_applicable (no farmer sample: experiments, models). Empty = paper not yet coded"
+carbon,sampling_area,"The area a local sample represents, as printed",Text; only for local
 carbon,year,Year of the figure,As printed
 carbon,practice,Practice,Practice code
 carbon,project_name,Carbon project,As named
@@ -174,6 +198,21 @@ carbon,check_quote,Is the quote on the cited page?,found | found_p<N> (found on 
 carbon,check_numbers,Does every number in the values appear in the quote?,ok | missing: <field>=<number> | n/a (figure and table_image rows)
 carbon,check_cell,Is a table value the first number of a quoted cell?,ok | what is wrong | n/a (not a table row)
 carbon,check_fields,Does each cost_return column hold a value the rules allow?,"ok | the fields that do not | n/a (adoption, carbon)"
+locations,source,Where the row comes from,"CC4A 2026 (our full-text extraction, rules 0.2-0.3.2) or WB 2022 (the 2022 World Bank extraction; cost_return only)"
+locations,batch,Which batch the row comes from,"batch_001, batch_002 ... for CC4A 2026; wb2022 for WB 2022 rows"
+locations,record_id,The paper's ID,OpenAlex work ID (W...)
+locations,title,The paper's title,Text
+locations,site,The site or geography string as on the paper's rows,"Text, as printed"
+locations,admin1,"First-level administrative unit of the site (region, state, province; county in Kenya)",Name; several joined by ;. Printed or inferred (admin_source). Empty when the paper does not say
+locations,admin2,"Second-level administrative unit (zone in Ethiopia, district, LGA, sub-county)","Name; several joined by ;. Smaller units (woreda, village) are in the locations tab note"
+locations,lat,"Latitude of the site, only as printed in the paper",Decimal degrees (S negative). Never looked up or estimated
+locations,lon,"Longitude of the site, only as printed in the paper",Decimal degrees (W negative). Never looked up or estimated
+locations,location_precision,Finest location level known for the site,point | admin2 | admin1 | country
+locations,admin_source,Whether the admin units are named in the paper,"printed | inferred (at least one unit taken from a named place, e.g. a town; see the locations tab note) | empty"
+locations,page,Page where the location is printed,PDF page number
+locations,quote,"The text giving the location (coordinates if printed, else place names)",Copied from the page
+locations,note,"Judgement calls: inferred units and from what, smaller units, coordinate ranges not taken",Free text
+locations,check_location,"Are the fields allowed, coordinates decimal and in Africa, and the quote on its page?",ok | what is wrong
 to_check,source,Where the row comes from,"CC4A 2026 (our full-text extraction, rules 0.2-0.3.2) or WB 2022 (the 2022 World Bank extraction; cost_return only)"
 to_check,batch,Which batch the row comes from,"batch_001, batch_002 ... for CC4A 2026; wb2022 for WB 2022 rows"
 to_check,record_id,The paper's ID,OpenAlex work ID (W...). WB 2022 rows whose DOI is not in our records: wb:<WB StudyID>
@@ -222,3 +261,11 @@ wb2022_left_out,record_id,"Our record ID, when the WB paper's DOI is in our incl
 wb2022_left_out,title,Paper title,Text
 wb2022_left_out,country,Country as WB wrote it,Country name
 wb2022_left_out,reason,Why the WB row is not in cost_return,not in Africa | no practice taken forward (how its WB columns mapped) | replaced by our extraction of <record_id>
+for_a_person,item_id,"One point the resolver agent left for a person, numbered within its batch","b011-01, b011-02 ..."
+for_a_person,batch,The batch whose resolver left the point,"batch_011, batch_012 ..."
+for_a_person,record_ids,The papers the point names,OpenAlex record ids separated by ';'
+for_a_person,issue,"The point, as written in extractions/fulltext/left_for_a_person.md (the batch's decisions.md has the full log)",free text
+for_a_person,decision,"For a person to fill: what was decided (keep, drop, change ...)","free text; empty = not decided yet"
+for_a_person,decided_by,For a person to fill: who decided,initials
+for_a_person,decided_on,For a person to fill: when,date (YYYY-MM-DD)
+for_a_person,note,For a person to fill: anything else,free text

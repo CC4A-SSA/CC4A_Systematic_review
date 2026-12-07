@@ -135,7 +135,7 @@ what was subtracted.
 
 | Column | What |
 |---|---|
-| `flag` | For a person to look at: `paper_inconsistent` (the paper's own numbers disagree, such as 18.67 against 186.7; keep the printed value), `table_image` (see section 4), `forage_not_fed` (forage grown and valued but never fed to animals: observational rows, no control). Several flags are joined with "; " |
+| `flag` | For a person to look at: `paper_inconsistent` (the paper's own numbers disagree, such as 18.67 against 186.7; keep the printed value), `table_image` (see section 4), `forage_not_fed` (forage grown and valued but never fed to animals: observational rows, no control), `integrity_concern` (signs the paper may not be genuine, such as accepted before received or values repeated across unrelated quantities; the rows are kept so the paper can be filtered out). Several flags are joined with "; " |
 
 Marginal rates of return: extracted only when the paper says which
 treatment each rate is against; never work the pairing out from the table.
@@ -303,6 +303,245 @@ mention them in the paper's `notes`.
   `Variable Cost`, `other_costs` naming it (W2615085567).
 - `other_practices` never repeats the coded practice itself (W4386916544).
 
+**Settled at the check of batch 7 (Namita, 3 Dec 2026)**
+
+- *Shallower whole-field ploughing that the paper calls minimum tillage*
+  (10 or 20 cm against 30 cm ploughing) is `ca_bundle` `min_till`
+  against the deepest ploughing (W4389389553).
+- *A herbicide burndown followed by shallow tillage* is `min_till`, the
+  herbicide named in `other_practices` (W4413446458).
+- *Forage mixtures compared with the sole forage* (a legume added to a
+  planted grass, never fed): `exclude`, `no_defined_practice`
+  (W7166645923).
+- *Wood ash and lime* with biochar are other practices, not fertiliser:
+  the biochar stays `biochar_alone` (W7129779241).
+- *Price-sensitivity scenarios* the paper prints for one treatment are
+  kept, `data_type` modelled, `scenario` filled, control `no control`
+  (W7155381670).
+- *Biochar as a seed coating in pots* is not a field application:
+  `exclude`, `no_defined_practice` (W7160110803).
+- *Dates:* yields pooled over two seasons with costs priced in one year
+  take the pricing year (W7165623453, 2009); a stated "2023–2024 period"
+  is `2023..2024` (W7129779241).
+- *The same PDF saved under two records* (preprint and published
+  version): the record matching the PDF is kept, the other is
+  `duplicate` (W7168281231).
+
+**Settled at the check of batch 8 (Namita, 3 Dec 2026)**
+
+- *Pigeon pea pruned as a hedgerow* and called alley cropping by the
+  paper is `trees_in_farmlands` `alley`, even when its grain is sold
+  (W4411191096, W4313570497).
+- *Economic values found only in the abstract*, with no method, budget
+  or control: `exclude`, `no_outcome_data` (W7211938661).
+- *A cover crop inside a rotation* is paired with the same rotation
+  without the cover crop when the paper compares them (MCS soybean
+  against MS soybean, W4391939535).
+- *A legume living mulch valued as fodder* stays `cover_crops`
+  (W4301398683).
+- *Labour-only tillage papers with a doubtful area basis* are kept,
+  flagged `paper_inconsistent` (W4392205073).
+- *A macadamia–coffee intercrop* is `shaded_perennials` coffee; a
+  paper's projected years are kept, `data_type` modelled (W7164041355).
+- *Cost figures that contradict each other and the paper's tables* are
+  dropped (W4401180308).
+- *A "total variable cost" that includes land hire and tree seedlings*
+  is a full budget: Total Cost / Net Return / BCR (GRTC) (W4313570497).
+- *A partial-budget net benefit that also subtracts an establishment
+  cost* stays `Gross Margin` (W4411191096).
+- *Change rows (ΔTR, ΔTVC, ΔNR) that repeat printed level rows* are not
+  taken (W2469162511).
+- *Values printed in a table in local currency and in the text in USD*:
+  the table values are taken, the USD in `note` (W2531763885).
+
+**Settled at the check of batch 9 (Namita, 3 Dec 2026)**
+
+- *No-till whose surface cover is slashed weeds*, or where the methods
+  never state residue retention, is `no_till`, not `no_till_residue`
+  (W2586723037, W4221117797).
+- *Dried Atella* (a local brewing residue) is `supplementation`, unless
+  the paper says it was bought; swapping one bought feed for another is
+  not extracted (W4307719664, W2998891084).
+- *Enhanced rock weathering is not taken forward*: rock dust papers are
+  `exclude`, `practice_out_of_scope` (W3135780608).
+- *Forage budgets where every farm grows the same forage* compare no
+  practice: `exclude`, `no_defined_practice` (W2164643919).
+- *A grain legume clipped once with the clippings returned as manure* is
+  not a forage practice: `exclude`, `no_defined_practice` (W2252774235).
+- *"Reduced tillage" not defined further* is `min_till`; adoption
+  drivers from a probit of one practice against another are kept, the
+  `definition_used` saying so (W1503782707).
+- *A printed total labour cost identical in every arm* is kept
+  (W4307719664).
+- *The same PDF under two records in different batches*: the record
+  matching the PDF is kept, the other is `duplicate` (W4303415611).
+
+**Settled at the check of batch 10 (Namita, 6 Dec 2026)**
+
+- *Bamboo as the main product with food crops between its rows* is a
+  plantation, as crops under a timber plantation: `exclude`,
+  `practice_out_of_scope` (W3022181640).
+- *Biochar factorial trials* pair each biochar treatment with the same
+  fertiliser and amendment level without biochar, never all with the zero
+  control (W7128004813).
+- *Vermicompost, bokashi or compost applied with biochar* counts as
+  fertiliser: `with_fertiliser` (W4413745194, W7128004813).
+- *An industrial brewing residue* (brewer's spent grain) follows the
+  Atella rule: `supplementation` unless the paper says it was bought; a
+  market price used to value it is not "bought" (W4281668139).
+- *Levels printed for the same farmers before and after* are kept as
+  treatment (after) against control (before), `comparator_matches_vocab`
+  `no` (W7162452532).
+- *Use shares read from a rating or perceived-effectiveness table* are
+  not adoption; nor is a joined item ("cover crops and shade trees") from
+  a list of practices "available" (W7162452532, W7162441337).
+- *A paper that may not be genuine* (accepted before received, values
+  repeated across unrelated quantities) is kept with flag
+  `integrity_concern` (W7169650774).
+- *A paper that calls its analysis partial budgeting and counts variable
+  costs only* is `budget_type` `partial`, even when the variable costs
+  include inputs common to every arm (W2156825958, W4297359984).
+- *A grass barrier valued as fodder but never fed* is `feed_mgmt`
+  `planted_forage`, flagged `forage_not_fed` (W2156825958).
+- *An MRR the paper's own dominance rule marks dominated* is left empty,
+  "dominated" in the note; price-sensitivity curves are not read off
+  (W2156825958).
+- *A "NPV" that is only the discounted gross return* is not taken
+  (W4297359984).
+- *A stratified random draw from every farmer of a kind in the country*
+  (all 444 dairy farmers) is `national` (W1926784474).
+- *An "abstract-only" notice saved as the PDF* is `pdf_problem`
+  (W7135071021).
+
+**Settled at the check of batch 11 (auto, 6 Dec 2026; for Namita's review, see batch_011/decisions.md)**
+
+- *A ratio built on a single cost line* (feed cost as a percentage of
+  milk income) keeps the ratio code (`Cost Benefit Ratio (VCGR)`), with
+  `other_costs` naming the one line (W3026363328).
+- *An "income" or "profit" whose subtracted costs are never stated* is
+  `Other (named)`, `costs_unknown` Yes, not `Net Return` (W4307122590,
+  W2991597000).
+- *"Practised" with no time reference* is `ever_vs_current` `unstated`
+  (W7211931300, W2564068965).
+- *Money values only from a non-African case*, in a paper whose African
+  case is descriptive: `exclude`, `no_outcome_data` (W4321442903).
+- *A practice cluster defined by a second, non-vocabulary practice*
+  (feeds + manure, where many non-adopters also feed) has the vocabulary
+  practice in both arms: the cluster rows are not extracted (W7202189361).
+- *Fruit or olive orchards planted on cropland* as the main product are
+  plantations, as bamboo (batch 10): rows not extracted (W1574444650).
+
+**Settled at the check of batch 12 (auto, 6 Dec 2026; for Namita's review, see batch_012/decisions.md)**
+
+- *A "return to labour" printed as crop yield per man-day* (kg coffee
+  per man-day) is a physical productivity: `Other (named)`, not `Return
+  to Labour` (W2582452341).
+- *A 0/1 variable the paper names as training in a practice* ("trained
+  in silage making") is not adoption: not taken (W2771645829).
+- *Shares of farmers at each level of a use-frequency scale* (always,
+  often, rarely) are kept as separate rate rows; mean scores on a
+  frequency scale are not taken (W7108079258, W2771645829).
+- *Treatment effects matched on survey data* (PSM ATT) are `data_type`
+  `modelled`, as in W1503782707 (W3127371844).
+
+**Settled at the check of batch 13 (auto, 06 Dec 2026; for Namita's review, see batch_013/decisions.md)**
+
+- *An approximate point value* ("environ 20 %") is kept as printed, with "approximate" in `note`. Bounds ("plus de 90 %") are not taken, as ranges are not, and nor are word approximations with no numeral ("une cinquantaine") (W1956344097, W2240191307).
+- *A "discontinuous use" share that is the complement of current use over all farmers*, never-users included, is not disadoption: not taken (W2462925081).
+- *Model scenarios that change the feed and share an assumed milk-yield goal* are kept as bundles against the baseline, with the yield assumption in `other_practices`. The breed rule applies only when a practice change other than feeding leads the scenario (W2899579703).
+- *Tied ridges* are in-field water harvesting (`out_of_scope`). A paper whose only other contrast is ridging against flat tillage (practice `other`) is `exclude`, `practice_out_of_scope` (W7113190546).
+
+**Settled at the check of batch 14 (auto, 06 Dec 2026; for Namita's review, see batch_014/decisions.md)**
+
+- *Scattered fruit trees at low density in a crop field* (10 mango or 60 coconut trees/ha in maize, maize the land use) are `trees_in_farmlands` `parkland`, even when fruit becomes most of the revenue. A separate block or orchard of fruit trees (twinning plots, macadamia orchards underplanted with crops) is a plantation, as in batch 11 (W2615784705, W4415424653).
+- *One value printed for a span of model years* ("Years 2-4", the same in each year) is coded with the span (`Y2..Y4`), and the note says it is a per-year value, not a sum or an average (W2615784705).
+
+**Settled at the check of batch 15 (auto, 06 Dec 2026; for Namita's review, see batch_015/decisions.md)**
+
+- *A forage grass intercropped in a grain crop and cut, never fed* (oat rows in faba bean) is neither `cover_crops` nor `feed_mgmt`, as the harvested legume in a crop (batch 1): `exclude`, `no_defined_practice`. The forage_not_fed rule covers sole forage plots and barriers only (W2599257848).
+- *An end-of-project adoption area that the project estimated farmers would reach* is kept, `data_type` `modelled`, as projected years are (W2557117713).
+
+**Settled at the check of batch 16 (auto, 06 Dec 2026; for Namita's review, see batch_016/decisions.md)**
+
+- *Hand-hoe planting basins dug in an otherwise untilled field* (conservation farming) are `ca_bundle` `min_till` with `water_harvesting` `yes`, kept as a bundle. Tied ridges stay out of scope (batch 13), because ridging is not reduced tillage (W2613884467).
+- *A model built from the averages of a randomly sampled farmer survey* takes that survey's sampling (`local`), not `not_applicable` (W3189666198).
+- *A pre-project share of a species that the paper says was not then used as the practice* (a fish-poison shrub that later served as green manure) is not adoption: not taken (W2099177671).
+
+**Settled at the check of batch 17 (auto, 06 Dec 2026; for Namita's review, see batch_017/decisions.md)**
+
+- *A record whose PDF and rows were already extracted and checked under another record in an earlier batch* is `exclude`, `duplicate`, naming that record, with every row dropped, even when its own DOI matches the PDF, so that a resolver does not edit a closed batch (W4384828467, duplicate of W4408309258).
+- *Tree-count categories that count every tree on the farm* (woodlots, hedgerows, home gardens and boundary trees together) are not `trees_in_farmlands`: `exclude`, `no_defined_practice` (W2796301242).
+
+**Settled at the check of batch 18 (auto, 06 Dec 2026; for Namita's review, see batch_018/decisions.md)**
+
+- *A questionnaire that separates practices "performed in the area" from practices "you have"*: the household adoption share is the "you have" (ownership) column; the locality column is not taken (W7162068430).
+- *Crops and gum trees "produced from the same land unit simultaneously"* (spatial gum agroforestry, Sudan) are `trees_in_farmlands` parkland, as scattered trees in a crop field (batch 14). The bush-fallow cycle stays `improved_fallow` (W1552617394).
+
+**Settled at the check of batch 19 (auto, 06 Dec 2026; for Namita's review, see batch_019/decisions.md)**
+
+- *Adopter and non-adopter counts in a sample stratified by adoption* (a roster split into adopters and non-adopters, with random draws from each) are kept as a `number_farmers` count out of the sample, never turned into a share. The note says the split is a sampling design (W7162127146, W4416232564).
+
+**Settled at the check of batch 20 (auto, 06 Dec 2026; for Namita's review, see batch_020/decisions.md)**
+
+- *Shares that split a practice's users or disadopters between its variants*, summing to 100 (basins 96% / ripping 4% of disadoption cases; hand hoe / bullock / old ridges among minimum-tillage users), are not adoption or disadoption rates: not taken (W2804672913, W2893609950).
+
+**Settled at the check of batch 21 (auto, 07 Dec 2026; for Namita's review, see batch_021/decisions.md)**
+
+- *A predictor's significance when the paper states its own level* (a summary table marking effects "weakly positive, significant at 15 percent") is written at that level ("yes at 15%"), with the printed p-value, not at a cut-off the extractor chooses (W3124379158).
+
+**Settled at the check of batch 22 (auto, 07 Dec 2026; for Namita's review, see batch_022/decisions.md)**
+
+- *Summary-statistics means by adoption group*, printed with no test or stars, when the paper compares the groups through a treatment-effect model, are not taken as cost_return rows; the paper's comparison is the effect. Group means that the table itself tests against non-adopters are kept (W4392095700; compare W2803753054).
+- *Agroforestry that the paper explains only as live hedges around the plots and trees kept for their leaves or fruit* is not `trees_in_farmlands`: `exclude`, `no_defined_practice`. Undefined agroforestry stays `trees_in_farmlands` only when the paper gives no description (W4406043850).
+- *A variety that the paper names as part of the practice package* (a section titled "improved variety and manure (SRIA)", and seed priced higher in the practice budget) is marked in `improved_varieties`, even when the budget does not name the variety. The basis goes in `note` (W2624800987).
+
+**Settled at the check of batch 23 (auto, 07 Dec 2026; for Namita's review, see batch_023/decisions.md)**
+
+- *Forage legumes sown and costed on the farm and fed to pigs as a supplement to a commercial diet* are `feed_mgmt` `supplementation`. The pig exclusion of batch 6 rests on a by-product diet, and the micro-livestock rule rests on the animal (W7111430927).
+- *A certification premium printed as its own benefit line* is `Other (named)`, not `Gross Return`: it is a revenue component, not the revenue of a product (W4390401153).
+- *A single cost line that is not an input* (membership fees, loan interest) also follows the batch 5 single-line rule: `Variable Cost`, with `other_costs` naming the line, not `Fixed Cost` (W7106320034).
+
+**Settled at the check of batch 24 (auto, 07 Dec 2026; for Namita's review, see batch_024/decisions.md)**
+
+- *A CA adopter defined as anyone using at least one of the three CA principles*, when the paper's own table shows rotation alone (not a vocabulary practice) to be a large share, is an umbrella: the adopter rates and their drivers are not taken. Shares of the combinations that include minimum soil disturbance are kept (W4406966892).
+- *A co-adoption share of a vocabulary practice paired with a non-vocabulary practice* (manure with tree intercropping) is not taken when the practice's own rate is printed (W7153184513).
+
+**Settled at the check of batch 25 (auto, 07 Dec 2026; for Namita's review, see batch_025/decisions.md)**
+
+- *Stubble tillage* (stubble kept on the surface and mixed in by rough tillage after harvest), which the paper calls conservation or reduced tillage, is `ca_bundle` `min_till_residue`, not residue incorporation (W2111869248).
+- *An agroforestry adoption share whose parts are vocabulary practices* (agrosilvicultural and silvopastoral systems, with a small non-vocabulary remainder) is kept as `trees_in_farmlands`, the split in `note`; the batch 24 umbrella rule applies only when a non-vocabulary part is large (W3113007521).
+- *A share of farmers who cut trees from their cocoa farms*, printed also as an intention and with mixed reasons (timber, competition), is not disadoption of shade: not taken (W4390233068).
+- *Mean household land under parkland* (cropland with scattered trees) is kept as `area_ha` `ha_per_farm`, as mean CA area is (W4415163027).
+
+**Settled at the check of batch 26 (auto, 07 Dec 2026; for Namita's review, see batch_026/decisions.md)**
+
+- *A multinomial choice among CA principles with minimum soil disturbance as the reference category* (soil cover, or rotation/intercropping, against minimum tillage alone, among CA farmers) is kept as drivers of one practice against another, as batch 9. The note says that the sign is for the alternative over min_till (W4284710482).
+
+**Settled at the check of batch 27 (auto, 07 Dec 2026; for Namita's review, see batch_027/decisions.md)**
+
+- *A subsample of a national survey (LSMS-ISA) limited to regions the authors chose on purpose*, with households random inside them, is `local`, `sampling_area` the printed regions. `national` stays for draws across the whole country (W7127917508).
+- *A table of main feed sources beside a table of the farmer's own feed-improvement practices*, for the same farmers and feeds: only the practice table is taken, as the household's own practice column (batch 18) (W4230329786).
+
+**Settled at the check of batch 28 (auto, 07 Dec 2026; for Namita's review, see batch_028/decisions.md)**
+
+- *A "dominant system" share in a table of agroforestry farms* (agrosilviculture 77-100% of cocoa AFS orchards, the alternatives other agroforestry types) splits the practice's users between variants, as batch 20: not adoption (W7203948207).
+- *A driver that cannot vary in the sample* (Sex in an all-women sample, absent from the model) is kept as printed with a note, as part of the paper's integrity concern, not dropped (W7160592635).
+
+**Settled at the check of batch 29 (auto, 07 Dec 2026; for Namita's review, see batch_029/decisions.md)**
+
+- *Programme counts from unpublished ministry or project monitoring reports that a thesis collected as its own secondary data* (district CA reports, "Unpublished" in the references) are `project_records`, and the paper stays in; a figure quoted from a published report remains `only_secondary`, as batch 28 (W2587156763).
+- *A practice share whose base is all land in a region* (cocoa agroforestry as 18% of total state land cover) is kept as `share_area` with the base in `denominator` and a note not to pool it with shares of farm or crop land; the share of the crop's own land is the adoption figure (W4407111456).
+
+**Settled at the check of batch 30 (auto, 07 Dec 2026; for Namita's review, see batch_030/decisions.md)**
+
+- *"Conservation tillage" that the paper defines only as mulching* (crop residue, grass or manure as soil cover, with no reduction of tillage described, even when the stated aim is to minimise soil disturbance) is not `ca_bundle`: the rows are not taken, as mulch alone (batch 25). A tillage the paper describes (stubble tilled in, batch 25) stays `min_till_residue` (W7117784435).
+- *Programme farms that the paper says discontinued the practice during a study* (and were replaced) are kept as a `disadoption` count, never a share, with a note that it may be study attrition (W4296123576).
+
+**Settled at the check of batch 31 (auto, 07 Dec 2026; for Namita's review, see batch_031/decisions.md)**
+
+- *Thinning of regenerating stems inside FMNR* (one of the techniques that FMNR users report for managing the trees they keep) is part of the practice, not disadoption. The batch 4 thinning rule covers shade trees removed from a shaded perennial. Shares of users by management technique are not taken, as batch 20 (W7107951677).
+- *A survey sample that mixes project areas with non-project control areas*, with figures not split, keeps `context` `within_project`, and a note on every row says that the sample is mixed and must not be read as project-only (W4328089087, W4412646907).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
@@ -337,6 +576,74 @@ One row per carbon income figure.
 | `reporter` | `project_developer`, `independent_evaluation`, `registry`, `academic_study` |
 | `country`, `year` | As stated |
 
+### locations and sampling (paper level, from 0.4.0)
+
+Two paper-level fields, so the data can be mapped and so a survey figure
+can be read for what it represents. The rows keep `site` / `geography` as
+printed; the checker copies each site's location and the paper's sampling
+onto its rows in the workbooks.
+
+**`locations`**: one entry for every distinct `site` (cost_return) and
+`geography` (adoption) string the paper's rows use, with `site` spelled
+exactly as on the rows.
+
+| Field | What |
+|---|---|
+| `site` | The row string, character for character |
+| `admin1` | First-level administrative unit (region, state, province; county in Kenya), the country's current units. Several joined by `; ` when the site string covers several |
+| `admin2` | Second-level unit (zone in Ethiopia, district, LGA, sub-county). Several joined by `; `. A smaller unit printed (woreda, village, kebele) goes in `note` |
+| `admin_source` | `printed` (every admin value is named in the paper) or `inferred` (at least one is not: the paper names a place, such as a town, campus or district, and its admin unit is known without doubt; `note` says which value and from what). Empty when both admin fields are empty |
+| `lat`, `lon` | Decimal degrees, only when the paper prints coordinates for this one site (a single point or a station). Degrees-minutes-seconds are converted (S and W negative), the printed text in `quote`. Never looked up, estimated or averaged: a range, a bounding box or several points for one site string leave both empty, with the printed coordinates in `note` |
+| `location_precision` | The finest level filled: `point` (lat/lon), `admin2`, `admin1`, `country` |
+| `page`, `quote`, `note` | Where the location is printed (the coordinates when there are some, otherwise the place names). `quote` copied as in section 4 |
+
+Never infer an admin unit from coordinates (a script can do that later),
+never pick one of several places with the same name, and leave a field
+empty when in doubt. Coordinates are only ever as printed.
+
+**`sampling`**: how the farmers or households behind the paper's survey
+values were chosen, from what the authors say.
+
+| Field | What |
+|---|---|
+| `sample_representativeness` | `national` (the authors say the sample is nationally representative, or the data come from a national survey built to be, such as LSMS-ISA, DHS or a national agricultural sample survey) · `local` (a random, systematic or stratified random selection of the households or farmers inside a named area, so the figures represent that area; the area itself may have been chosen on purpose) · `not_representative` (the households or farmers themselves were chosen on purpose, by convenience or snowball, only adopters or lead farmers, or the authors say the sample is not representative) · `not_stated` (a survey whose selection of households is not described) · `not_applicable` (no sample of farmers or households: experiments, models, values cited from other studies) |
+| `sampling_area` | `local`: the area the sample represents, as printed (for example "four kebeles of Mekane Selam district", "COBA member households, CAZ and COFAV corridors"). Empty otherwise |
+| `page`, `quote`, `note` | The sentence that describes the sampling. Empty for `not_applicable` |
+
+A paper with both a trial and a survey is coded by its survey, with the
+trial named in `note`.
+
+**Settled at the location pass of batches 1 to 9 (Namita, 5 Dec 2026)**
+
+- *On-farm trials or monitoring on host farms*, however the hosts were
+  chosen, are `not_applicable`: the values are measurements, not a sample
+  of farmers. How the hosts were chosen goes in `note` (W2615085567,
+  W7162433581).
+- *Budgets from monitored farms or plots whose selection is not
+  described* are `not_stated` (W2145920064).
+- *Values taken from all adopters* (rather than a random draw) are
+  `not_representative`, even when non-adopters were drawn at random
+  (W4388760770).
+- *Coordinates printed for a town, district or study area* are not used
+  for a site inside it: lat/lon empty, the coordinates in `note`
+  (W4400786464, W4405998559).
+- *Coordinates with an obvious misprint* (latitude marked W, a missing
+  degree sign, unclear which place they belong to) are left empty, the
+  printed text in `note`; a misprint is never corrected
+  (W7163375985, W2312239246, W2634180430).
+- *A district the paper names for the whole study area* but never for a
+  given community is `inferred` for that community, and only where it
+  fits the paper's own map; where it is wrong for a sister site it is not
+  applied (W4401180308).
+- *Units named only in the reference list* are not filled; `note` lists
+  them (W4412462870).
+- *Renamed units*: keep the printed name; an inferred unit takes the name
+  at the time of the study, with the renaming in `note` (Zoundweogo in
+  Centre-Sud, renamed Nazinon in 2025; W2131756328). Matching to GADM is a
+  later script.
+- *Data from another country applied to a region*: the admin units are
+  those of the row's country, the origin in `note` (W2938956934).
+
 ## 4. Provenance, on every row
 
 | Column | What |
@@ -369,7 +676,7 @@ paper pilot is `fulltext_pilot`, under 0.1.0):
 ```json
 {
   "record_id": "W123",
-  "rules_version": "0.3.3",
+  "rules_version": "0.4.0",
   "decision": "include",
   "exclude_reason": null,
   "practices_confirmed": ["biochar"],
@@ -381,7 +688,13 @@ paper pilot is `fulltext_pilot`, under 0.1.0):
   "notes": "Judgement calls for the paper as a whole.",
   "cost_return": [ { "...": "..." } ],
   "adoption": [],
-  "carbon": []
+  "carbon": [],
+  "locations": [ { "site": "Embu, central Kenya", "admin1": "Embu", "admin2": "",
+                   "admin_source": "printed", "lat": "-0.5300", "lon": "37.4500",
+                   "location_precision": "point", "page": 3,
+                   "quote": "...", "note": "" } ],
+  "sampling": { "sample_representativeness": "not_applicable", "sampling_area": "",
+                "page": "", "quote": "", "note": "" }
 }
 ```
 
@@ -427,4 +740,5 @@ their labour) is a `Gross Margin` with `budget_type = partial`; it is a
 | 0.3.0 | 2026-11-24 | Practice register v0.2 (issue #23): `nutrient_mgmt_b` not taken forward, exclude reason `practice_out_of_scope`; `multistrata_shade_trees` renamed `shaded_perennials` and in scope (sub-practices coffee, cocoa, tea); `feed_mgmt` sub-practice `supplementation_bought_in`; biochar `feedstock` column |
 | 0.3.2 | 2026-11-30 | Namita's second check of batch 1: `common_practices` column (what both arms share); be specific about the practice; factorial trials (the vocabulary practice is the contrast, other factors in `common_practices`, tillage is the practice in tillage x fertiliser and tillage x cropping system trials); only printed total labour; `ca_bundle` sub-practices `no_till` and `min_till` for tillage without retained residue; fewer ploughings and zero grazing not extracted; the study period as `measurement_year` when the value has no year of its own |
 | 0.3.3 | 2026-12-01 | adoption `unit` (percent, fraction, count, ha, ha_per_farm, model_estimate) and `model` (the driver's regression model), so a value can be read without its free-text denominator; filled in batches 1 and 2 |
+| 0.4.0 | 2026-12-04 | Paper-level `locations` (admin1, admin2, printed coordinates, precision, admin_source printed or inferred) and `sampling` (sample_representativeness, sampling_area), from Chun's request for mapping and for reading survey figures; filled for batches 1 to 9 by a separate pass, so their `rules_version` is unchanged |
 | 0.3.1 | 2026-11-27 | Namita's answers at the check of batches 1 and 2 (section 3, after cost_return): fattening gross return, before/after changes, values not paid in cash, discounted cash flows, bought-in concentrate, unitless indices, typeset tables, and four exclusion cases; crop residue treatment stays in `feed_mgmt`; the `dropped` field, set only at a person's check |

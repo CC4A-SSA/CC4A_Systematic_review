@@ -1,6 +1,6 @@
 ---
 title: "CC4A cost and adoption review: progress"
-subtitle: "The 2022 World Bank data, the OpenAlex search, title and abstract screening, full texts and data extraction"
+subtitle: "The practices, the OpenAlex search, title and abstract screening, the data available from full texts, and first looks at cost and adoption"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
 output:
   html_document:
@@ -16,24 +16,22 @@ output:
 
 <!--
 What it does: The review's progress, step by step, as one interactive page.
-  1. The 2022 World Bank NbS extraction, African studies: the scope of the
-     data, how many years each paper reports an outcome for, a chosen paper's
-     values over its years and seasons, and what its costs include.
-  2. The practices: Pete Steward's practice vocabulary, each practice's row in
+  1. The practices: Pete Steward's practice vocabulary, each practice's row in
      the practice register and the changes made to follow register v0.2.
-  3. The OpenAlex search.
-  4. Title and abstract screening: a chart of the screening by defined practice, the
+  2. The OpenAlex search.
+  3. Title and abstract screening: a chart of the screening by defined practice, the
      screening for shaded perennials, and the person's QC of the model. Records
      with no abstract anywhere are left out for now.
-  5. Full texts and data extraction: PDFs found, the test of the extraction
-     agents against the 2022 data, the 30-paper pilot and its values, the
-     extraction batches and the records left out because their practices are
-     out of scope.
-  6. An example analysis: a practice's cost per ha over the years, in
+  4. Full texts, what is available: from the latest merge (this review's batches
+     plus the 2022 World Bank rows), papers with data by country, practice and
+     outcome; papers read and rejected per outcome; the test of the extraction
+     agents against the 2022 data; records left out as out of scope.
+  5. An example analysis: a practice's cost per ha over the years, in
      constant 2020 USD, from the latest merged workbook.
+  6. Adoption: the share of households using each practice, averaged within
+     each paper and then across papers, inside and outside projects.
   7. Next steps.
-Reads: data/wb_nbs_extraction_2022_cc4a.xlsx           (sheet extracted_cc4a)
-       catalogues/vocab_practices.csv                   the practice vocabulary
+Reads: catalogues/vocab_practices.csv                   the practice vocabulary
        catalogues/crosswalk_register.csv                each practice's row in
                                                         the practice register
        outputs/03_screen/rescreen_shaded_perennials.csv records screened again
@@ -43,7 +41,12 @@ Reads: data/wb_nbs_extraction_2022_cc4a.xlsx           (sheet extracted_cc4a)
                                                         batch_NNN_out_of_scope.xlsx
                                                         rows kept and moved out
        extractions/fulltext/scope_excluded.csv          records not extracted
-       extractions/fulltext/merges/merge_*.xlsx          the latest merge (section 6)
+       extractions/fulltext/batch_NNN/decisions.md      batches settled by the
+                                                        resolver agent
+       extractions/fulltext/merges/merge_*.xlsx          the latest merge
+                                                        (sections 4 to 6)
+       outputs/04_fulltext/included_records.csv         each included record's
+                                                        outcome folder
        outputs/01_search/search_counts.csv              hits per search
        outputs/01_search/search_records_vs_wb2022.csv   DOI, open access and
                                                         the searches that found
@@ -53,7 +56,7 @@ Reads: data/wb_nbs_extraction_2022_cc4a.xlsx           (sheet extracted_cc4a)
                                                         each record names, from
                                                         R/03_screen/tag_practices.R
        outputs/04_fulltext/fulltext_index.csv           PDFs found
-       extractions/fulltext_pilot/                      the 30-paper pilot
+       extractions/fulltext_pilot/                      the 30-paper pilot (batch 1)
        extractions/fulltext_v02/                        the five 2022 papers and
                                                         compare_wb2022.csv
 Writes: the rendered HTML, docs/reports/progress_report.html when built with
@@ -73,40 +76,6 @@ suppressPackageStartupMessages({
   library(crosstalk)
   library(DT)
 })
-
-# Money outcomes, which the outcome filter offers. Ratios and rates (benefit
-# cost ratios, IRR, NPV ...) appear in the scope chart only.
-COST_OUTCOMES <- c("Variable Cost", "Total Cost", "Total Cost (Unconfirmed)", "Labour Cost",
-                   "Variable Cost per Asset", "Variable Cost per Unit Product",
-                   "Total Cost per Asset", "Total Cost per Unit Product",
-                   "Labour Cost per Asset", "Labour Cost per Unit Product",
-                   "Present Value of Cost")
-RETURN_OUTCOMES <- c("Gross Return", "Net Return", "Net Return (Unconfirmed)", "Gross Margin",
-                     "Returns to Labour", "Return to Labour", "Present Value of Benefit")
-
-# The outcome the page opens on.
-DEFAULT_OUTCOME <- "Variable Cost"
-
-# Cost item columns in the extraction: yes/no flags for what a cost includes.
-COST_ITEMS <- c("Seeds", "Nutrient Inputs", "Labour", "Pest Control Inputs", "Land (rent)",
-                "Equipment Costs", "Tax", "Transport", "Irrigation")
-COST_ITEM_SHORT <- c("seed", "fertiliser", "labour", "pest control", "land",
-                     "equipment", "tax", "transport", "irrigation")
-
-PRACTICE_LABELS <- c(
-  awd = "AWD (irrigated rice)", biochar = "Biochar", ca_bundle = "Reduced tillage / CA",
-  dsr = "Direct-seeded rice", feed_mgmt = "Feed management",
-  nutrient_mgmt_b = "Nutrient management / ISFM", rotational_grazing = "Rotational grazing",
-  silvopasture = "Silvopasture", soil_cover = "Soil cover", sri = "SRI",
-  trees_in_farmlands = "Trees in farmlands"
-)
-
-COL_TREATMENT <- "#1f6fb4"
-COL_CONTROL <- "#7f7f7f"
-HOW_COLOURS <- c("A separate value for each season" = "#08519c",
-                 "A separate value for each year" = "#4292c6",
-                 "One value pooled over the years" = "#fdae61",
-                 "One year" = "#bdbdbd")
 
 # The three outcome blocks of the search (docs/synthesis/key-words.xlsx).
 OUTCOME_LABELS <- c(outcome1 = "Adoption", outcome2 = "Costs, returns and incentives",
@@ -135,94 +104,6 @@ EXCLUDE_RULES <- c(
   "exclude: no cost, adoption or carbon income evidence" = "no_outcome",
   "exclude: not a field, survey, evaluation or economic study" = "other_type"
 )
-```
-
-```{r data}
-raw <- readxl::read_excel(FILE_WB2022_CC4A, sheet = "extracted_cc4a", col_types = "text")
-
-#' TRUE where any country named in the cell is in Africa ("Bangladesh/India/
-#' Nepal" names three). Looked up once per distinct cell.
-is_africa <- function(country) {
-  cells <- unique(ifelse(is.na(country), "", country))
-  hit <- vapply(strsplit(cells, "[/;,]"), function(p) {
-    cont <- suppressWarnings(countrycode::countrycode(trimws(p), "country.name", "continent"))
-    any(cont %in% "Africa", na.rm = TRUE)
-  }, TRUE)
-  unname(setNames(hit, cells)[ifelse(is.na(country), "", country)])
-}
-
-#' Years a measurement covers. The column mixes formats: 2017; lists such as
-#' 2017.2018; seasons such as 2018.1 or 2018.2.2019.2; ranges such as
-#' 2009-2019; and Excel damage such as 2016.2017000000001 or 2009.201
-#' (2009.2010 with its trailing zero dropped).
-parse_years <- function(s) {
-  s <- trimws(s)
-  if (is.na(s) || !grepl("(19|20)[0-9]{2}", s)) return(integer())
-  if (grepl("^[0-9]{4} *- *[0-9]{4}$", s)) {
-    r <- as.integer(strsplit(s, " *- *")[[1]])
-    return(seq(min(r), max(r)))
-  }
-  if (grepl("^[0-9]{4}[.][0-9]{9,}$", s)) {
-    second <- round(as.numeric(paste0("0.", substring(s, 6))) * 1e4)
-    return(unique(c(as.integer(substr(s, 1, 4)), as.integer(second))))
-  }
-  if (grepl("^[0-9]{4}[.][0-9]{3}$", s)) {
-    return(unique(c(as.integer(substr(s, 1, 4)), as.integer(paste0(substring(s, 6), "0")))))
-  }
-  tok <- strsplit(s, "[.;,/ ]+")[[1]]
-  unique(as.integer(tok[grepl("^(19|20)[0-9]{2}$", tok)]))
-}
-
-#' The season of a single-season measurement such as 2017.2, or NA.
-season_of <- function(raw_year) {
-  ifelse(grepl("^[0-9]{4}[.][1-3]$", trimws(raw_year)),
-         as.integer(substring(trimws(raw_year), 6)), NA_integer_)
-}
-
-#' Short text saying which cost items a cost includes, for example
-#' "seed, labour; not land". `d` holds the COST_ITEMS columns of one or more
-#' rows; an item counts as included when any row says yes.
-items_text <- function(d) {
-  v <- as.matrix(d[, COST_ITEMS])
-  yes <- COST_ITEMS[apply(v, 2, function(x) any(grepl("^\\(?yes", x, ignore.case = TRUE)))]
-  no <- setdiff(COST_ITEMS[apply(v, 2, function(x) any(grepl("^no", x, ignore.case = TRUE)))], yes)
-  short <- setNames(COST_ITEM_SHORT, COST_ITEMS)
-  out <- c(if (length(yes)) paste(short[yes], collapse = ", "),
-           if (length(no)) paste("not", paste(short[no], collapse = ", ")))
-  if (length(out)) paste(out, collapse = "; ") else "not recorded"
-}
-items_by_row <- function(d) {
-  vapply(seq_len(nrow(d)), function(i) items_text(d[i, , drop = FALSE]), "")
-}
-
-practice_text <- function(codes) {
-  vapply(strsplit(codes, "; "), function(p) {
-    l <- PRACTICE_LABELS[p]; l[is.na(l)] <- p[is.na(l)]; paste(l, collapse = "; ")
-  }, "")
-}
-
-# Africa only, from the start.
-af <- raw |>
-  filter(is_africa(Country)) |>
-  mutate(
-    years = lapply(Measurement_Year, parse_years),
-    n_years = lengths(years),
-    year_first = vapply(years, function(y) if (length(y)) min(y) else NA_integer_, 1L),
-    year_last = vapply(years, function(y) if (length(y)) max(y) else NA_integer_, 1L),
-    season = ifelse(n_years == 1, season_of(Measurement_Year), NA_integer_),
-    unit = trimws(Outcome_Unit),
-    value_trt = suppressWarnings(as.numeric(Value_Trt)),
-    value_con = suppressWarnings(as.numeric(Value_Con)),
-    practices = practice_text(cc4a_practices),
-    paper = paste0(Country, ": ", substr(Title, 1, 75), ifelse(nchar(Title) > 75, "...", ""),
-                   " [", StudyID, "]"),
-    where = trimws(paste(coalesce(Site_Name, ""), coalesce(Product, ""), sep = ", "),
-                   whitespace = "[ ,]")
-  )
-
-money <- af |>
-  filter(Outcome %in% c(COST_OUTCOMES, RETURN_OUTCOMES)) |>
-  mutate(items = items_by_row(pick(all_of(COST_ITEMS))))
 ```
 
 ```{r screening-data}
@@ -386,16 +267,6 @@ cmp <- read.csv(FILE_COMPARE_WB2022, colClasses = c(record_id = "character"))
 same <- cmp[cmp$record_id %in% c("6134030", "6137948"), ]
 same_matched <- sum(same$values_matched)
 same_2022 <- sum(same$rows_2022)
-
-all_cost <- bind_rows(
-  mutate(pilot_round$cost, Round = "Pilot"),
-  mutate(v02_cost, Round = "2022 test")
-) |>
-  transmute(Round, Record = record_id, Outcome = outcome, Unit = outcome_unit,
-            Practice = practice, Treatment = treatment_name, Control = control_name,
-            `Value (treatment)` = value_trt, `Value (control)` = value_con,
-            Year = measurement_year, Data = gsub("_", " ", data_type),
-            `Read from` = extraction_method, Page = page, Where = locator, Quote = quote)
 ```
 
 ```{r batch-data}
@@ -420,9 +291,15 @@ batches <- status |>
   summarise(Papers = n(), Kept = sum(decision %in% "include"),
             Excluded = sum(decision %in% "exclude"),
             `Why excluded` = reason_text(exclude_reason),
-            Checked = if (all(status == "qc_done")) "By a person" else "Second reader only",
-            .groups = "drop") |>
+            qc_done = all(status == "qc_done"), .groups = "drop") |>
   rowwise() |>
+  # A batch whose second reader's points were settled by the resolver agent,
+  # by precedent, has a decisions.md for a person to review.
+  mutate(Checked = if (qc_done) "By a person, row by row"
+                   else if (file.exists(file.path(DIR_EXTRACT_BATCHES, sprintf("batch_%03d", n),
+                                                  "decisions.md")))
+                     "Second reader; resolver agent by precedent (decisions.md, for review)"
+                   else "Second reader; open points decided by a person") |>
   mutate(`Costs and returns` = sheet_rows(batch_file(n), "cost_return"),
          Adoption = sheet_rows(batch_file(n), "adoption"),
          `Carbon finance` = sheet_rows(batch_file(n), "carbon"),
@@ -475,24 +352,54 @@ register_text <- register |>
 register_text <- setNames(register_text$t, register_text$practice_code)
 ```
 
+```{r outcome-data}
+# Every included record, by the outcome folder its search put it in, and where
+# it is now. status.csv holds the decision after the out of scope rule
+# (py/batch.py update); the pilot papers are batch 1.
+OUTCOME_ORDER <- c("Costs, returns and incentives", "Adoption", "Carbon finance",
+                   "Multiple outcomes", "Outcome unclear")
+STAGES <- c("Kept after reading" = "#1f6fb4",
+            "Rejected after reading" = "#e6550d",
+            "Left out unread: practice out of scope" = "#fdae61",
+            "PDF in hand, still to extract" = "#9ecae1",
+            "No PDF yet" = "#d9d9d9")
+REASON_LABELS <- c(no_defined_practice = "No defined practice studied",
+                   no_outcome_data = "No cost, adoption or carbon data",
+                   practice_out_of_scope = "Practice out of scope",
+                   pdf_problem = "PDF problem (wrong file, abstract only, unreadable)",
+                   review = "Review", duplicate = "Duplicate", not_africa = "Not in Africa")
+included_all <- read.csv(FILE_INCLUDED, colClasses = "character")[, c("record_id", "outcome_folder")]
+pdf_ids <- fetch$record_id[fetch$status == "ok"]
+by_outcome <- included_all |>
+  left_join(select(status, record_id, batch, decision, exclude_reason, outcomes_found),
+            by = "record_id") |>
+  mutate(outcome_folder = factor(outcome_folder, OUTCOME_ORDER),
+         pdf = record_id %in% pdf_ids,
+         stage = case_when(decision %in% "include" ~ names(STAGES)[1],
+                           decision %in% "exclude" ~ names(STAGES)[2],
+                           record_id %in% scope_excluded$record_id ~ names(STAGES)[3],
+                           pdf ~ names(STAGES)[4],
+                           TRUE ~ names(STAGES)[5]),
+         stage = factor(stage, names(STAGES)))
+n_to_extract <- sum(by_outcome$stage == names(STAGES)[4])
+```
+
 ## Where the review is
 
 ```{r at-a-glance, results = "asis"}
 steps <- list(
-  c("1", "The 2022 World Bank data", "Done",
-    paste0(n_distinct(af$StudyID), " African studies with a CC4A practice, cleaned and explored")),
-  c("2", "OpenAlex search", "Done",
+  c("1", "OpenAlex search", "Done",
     paste0(overall$searches, " searches on ", search_date, ", ", fmt(nrow(records)),
            " unique records")),
-  c("3", "Title and abstract screening", "Done, checked by a person",
+  c("2", "Title and abstract screening", "Done, checked by a person",
     paste0(fmt(overall$included), " included, ", fmt(overall$excluded), " excluded, ",
            fmt(overall$unsure), " unsure, for a person")),
-  c("4", "Full texts through Zotero", "In progress",
+  c("3", "Full texts through Zotero", "In progress",
     paste0(fmt(n_pdf), " of ", fmt(overall$included), " PDFs found")),
-  c("5", "Data extraction", "In progress, in batches of 30",
-    paste0(nrow(batches), " batches, ", n_batch_papers, " papers, ", sum(batches$Kept),
-           " kept; ", fmt(nrow(scope_excluded)),
-           " records left out as their practices are out of scope"))
+  c("4", "Data extraction", "In progress, in batches of 30",
+    paste0(nrow(batches), " batches, ", n_batch_papers, " papers read, ", sum(batches$Kept),
+           " kept; ", fmt(n_to_extract), " with a PDF still to read; ",
+           fmt(nrow(scope_excluded)), " left out as their practices are out of scope"))
 )
 cards <- vapply(steps, function(s) sprintf(
   '<div class="step %s"><div class="step-n">%s</div><div><b>%s</b><div class="step-status">%s</div><div class="step-note">%s</div></div></div>',
@@ -500,306 +407,14 @@ cards <- vapply(steps, function(s) sprintf(
 cat('<div class="steps">', paste(cards, collapse = ""), '</div>')
 ```
 
-## 1. The 2022 World Bank data
+## 1. The practices
 
-The 2022 World Bank NbS review extracted costs, returns and adoption from studies in low and middle income countries. Cleaned for CC4A (`data/wb_nbs_extraction_2022_cc4a.xlsx`), it is the starting point: the papers it holds need no new search, and the papers its reviewers included are used below to test the screening.
-
-### Scope of the data
-
-The extraction covered low and middle income countries everywhere; this page keeps the **`r n_distinct(af$StudyID)` African studies** (`r format(nrow(af), big.mark = ",")` observations) that test a CC4A practice. Values are as extracted in 2022, in each paper's own currency and prices; nothing is converted.
-
-```{r scope-map}
-by_country <- af |>
-  mutate(country = strsplit(Country, "[/;,] *")) |>
-  unnest(country) |>
-  mutate(country = trimws(country)) |>
-  group_by(country) |>
-  summarise(studies = n_distinct(StudyID), observations = n(), .groups = "drop")
-plot_ly(by_country, type = "choropleth", locations = ~country, locationmode = "country names",
-        z = ~studies, colorscale = "Blues", reversescale = TRUE, height = 480,
-        text = ~paste0(country, ": ", studies, " studies, ", observations, " observations"),
-        hoverinfo = "text", colorbar = list(title = "Studies", x = 0.85, len = 0.6)) |>
-  layout(title = list(text = "Studies by country", x = 0),
-         geo = list(scope = "africa", showframe = FALSE, showcountries = TRUE),
-         margin = list(l = 0, r = 0, t = 40, b = 0))
-```
-
-```{r scope-bars, fig.height = 6}
-per_outcome <- af |>
-  mutate(group = case_when(Outcome %in% COST_OUTCOMES ~ "Cost",
-                           Outcome %in% RETURN_OUTCOMES ~ "Return",
-                           TRUE ~ "Ratio or rate")) |>
-  group_by(Outcome, group) |>
-  summarise(papers = n_distinct(StudyID), observations = n(), .groups = "drop") |>
-  arrange(papers)
-per_practice <- af |>
-  mutate(practice = strsplit(practices, "; ")) |>
-  unnest(practice) |>
-  group_by(practice) |>
-  summarise(papers = n_distinct(StudyID), observations = n(), .groups = "drop") |>
-  arrange(papers)
-
-bscols(
-  widths = c(7, 5),
-  plot_ly(per_outcome, y = ~factor(Outcome, levels = Outcome), x = ~papers, color = ~group,
-          colors = c(Cost = "#1f6fb4", Return = "#31a354", "Ratio or rate" = "#bdbdbd"),
-          type = "bar", orientation = "h", height = 520,
-          text = ~paste0(Outcome, ": ", papers, " papers, ", observations, " observations"),
-          hoverinfo = "text", textposition = "none") |>
-    layout(title = list(text = "Papers per outcome", x = 0),
-           xaxis = list(title = "Papers"), yaxis = list(title = ""),
-           legend = list(orientation = "h", y = -0.12), margin = list(l = 10)),
-  plot_ly(per_practice, y = ~factor(practice, levels = practice), x = ~papers, type = "bar",
-          orientation = "h", marker = list(color = "#756bb1"), height = 520,
-          text = ~paste0(practice, ": ", papers, " papers, ", observations, " observations"),
-          hoverinfo = "text", textposition = "none") |>
-    layout(title = list(text = "Papers per practice", x = 0),
-           xaxis = list(title = "Papers"), yaxis = list(title = ""), margin = list(l = 10))
-)
-```
-
-### How many years does each paper report an outcome for?
-
-Choose an outcome. The chart counts the papers reporting it by the number of years their data cover, and colours them by how those years are reported: **a separate value for each season** or **for each year** (these show change over time), **one value pooled over the years** (does not), or a single year. Tick a number of years to list those papers in the table.
-
-```{r years}
-paper_outcome <- money |>
-  group_by(StudyID, paper, Outcome) |>
-  summarise(
-    Country = first(Country),
-    practices = paste(sort(unique(unlist(strsplit(practices, "; ")))), collapse = "; "),
-    unit = paste(sort(unique(unit)), collapse = ", "),
-    years_covered = length(unique(unlist(years))),
-    separate_years = n_distinct(year_first[n_years == 1]),
-    separate_points = n_distinct(Measurement_Year[n_years == 1]),
-    seasonal = any(!is.na(season)),
-    first_year = suppressWarnings(min(year_first, na.rm = TRUE)),
-    last_year = suppressWarnings(max(year_last, na.rm = TRUE)),
-    items = items_text(pick(all_of(COST_ITEMS))),
-    .groups = "drop"
-  ) |>
-  filter(years_covered > 0) |>
-  mutate(
-    how = case_when(separate_points >= 2 & seasonal ~ "A separate value for each season",
-                    separate_years >= 2 ~ "A separate value for each year",
-                    years_covered == 1 ~ "One year",
-                    TRUE ~ "One value pooled over the years"),
-    how = factor(how, levels = names(HOW_COLOURS)),
-    period = ifelse(first_year == last_year, as.character(first_year),
-                    paste(first_year, last_year, sep = " to ")),
-    time_points = ifelse(how %in% c("A separate value for each season",
-                                    "A separate value for each year"), separate_points, 1L)
-  ) |>
-  arrange(Outcome, desc(time_points), desc(years_covered))
-
-sd_po <- SharedData$new(
-  paper_outcome |> transmute(Outcome, years_covered, time_points, how, period, paper,
-                             practices, unit, items),
-  group = "paper_outcome"
-)
-htmltools::tagList(
-  bscols(
-    widths = c(6, 6),
-    filter_select("po_outcome", "Outcome", sd_po, ~Outcome, multiple = FALSE),
-    filter_checkbox("po_years", "Years covered", sd_po, ~years_covered, inline = TRUE)
-  ),
-  plot_ly(sd_po, x = ~years_covered, color = ~how, colors = HOW_COLOURS, type = "histogram",
-          xbins = list(start = 0.5, size = 1), height = 360) |>
-    layout(barmode = "stack",
-           xaxis = list(title = "Years of data in the paper", dtick = 1,
-                        range = c(0.5, max(paper_outcome$years_covered) + 0.5)),
-           yaxis = list(title = "Papers"),
-           legend = list(orientation = "h", y = -0.3)),
-  datatable(sd_po, rownames = FALSE, class = "compact stripe hover", width = "100%",
-            colnames = c("Outcome", "Years", "Time points", "How the years are reported", "Period",
-                         "Paper", "Practice", "Unit", "Cost items included"),
-            options = list(pageLength = 10, dom = "tip", autoWidth = FALSE,
-                           columnDefs = list(list(visible = FALSE, targets = 0),
-                                             list(width = "40px", targets = c(1, 2)),
-                                             list(width = "300px", targets = 5))))
-)
-```
-
-### Plot a paper over time
-
-Choose an outcome and a paper (the table above lists the papers that report each outcome; if the chart is empty, the paper does not report that outcome). **Solid blue lines are treatment arms, grey dashed lines are control arms.** Seasons are separate points within their year. A value pooled over several years is a **hollow point in the middle of its period** (hover to see the years it covers); it is not joined to other points, because it is not a value for any one year. Hover for the arm, value, year or season and the cost items.
-
-```{r plot-paper}
-# Each extracted row pairs a treatment arm with a control arm. Both become
-# points; an arm compared with several controls, or a control shared by
-# several arms, is kept once, and an arm used in both roles in one paper is
-# kept as a treatment arm.
-make_points <- function(d, role, arm, value) {
-  d |>
-    filter(!is.na({{ value }}), !is.na(year_first)) |>
-    transmute(StudyID, paper, Outcome, unit, where, items, Measurement_Year, n_years,
-              year_first, year_last, season, arm = {{ arm }}, role = role, value = {{ value }})
-}
-trt_pts <- make_points(money, "Treatment", Treatment_Name, value_trt)
-con_pts <- make_points(money, "Control", Control_Name, value_con) |>
-  anti_join(distinct(trt_pts, StudyID, Outcome, arm), by = c("StudyID", "Outcome", "arm"))
-
-pts <- bind_rows(trt_pts, con_pts) |>
-  distinct(StudyID, Outcome, unit, where, Measurement_Year, arm, role, value, .keep_all = TRUE) |>
-  mutate(
-    pooled = n_years > 1,
-    # Seasons sit within their year: season 1 at the year, season 2 a third
-    # of the way through, season 3 two thirds.
-    x = ifelse(pooled, (year_first + year_last) / 2,
-               year_first + (coalesce(season, 1L) - 1) / 3),
-    when = case_when(pooled ~ paste0(year_first, " to ", year_last, " (one value for the whole period)"),
-                     !is.na(season) ~ paste0(year_first, ", season ", season),
-                     TRUE ~ as.character(year_first)),
-    arm_where = ifelse(nzchar(where), paste0(arm, " (", where, ")"), arm),
-    # A pooled value is its own trace, so it is never joined by a line.
-    line = paste(role, arm_where, ifelse(pooled, paste(Measurement_Year, value), "series"), sep = " :: "),
-    marker_symbol = ifelse(pooled, "Pooled over years", "Single year or season"),
-    hover = paste0("<b>", arm_where, "</b> (", tolower(role), " arm)<br>",
-                   Outcome, ": ", format(value, big.mark = ","), " ", unit,
-                   "<br>", when, "<br>Cost items: ", items)
-  ) |>
-  arrange(Outcome, paper, line, x) |>
-  select(arm_where, role, when, value, unit, items, everything())
-
-# The paper picker shows how many years each paper's cost and return data
-# cover, and lists the papers with the most years first.
-paper_years <- money |>
-  group_by(paper) |>
-  summarise(years = length(unique(unlist(years))), .groups = "drop") |>
-  mutate(paper_label = paste0("[", years, " yr] ", paper)) |>
-  arrange(desc(years), paper)
-pts <- pts |>
-  left_join(select(paper_years, paper, paper_label), by = "paper") |>
-  mutate(paper_label = factor(paper_label, levels = paper_years$paper_label))
-
-sd_pts <- SharedData$new(pts, key = ~paste(Outcome, line, x, value), group = "points")
-
-# Open on the default outcome and the paper with the most separate time points for it.
-default_paper <- paper_outcome |>
-  filter(Outcome == DEFAULT_OUTCOME) |>
-  arrange(desc(time_points), desc(years_covered)) |>
-  pull(paper) |>
-  first()
-default_paper <- paper_years$paper_label[paper_years$paper == default_paper]
-
-htmltools::tagList(
-  bscols(
-    widths = c(4, 8),
-    filter_select("pt_outcome", "Outcome", sd_pts, ~Outcome, multiple = FALSE),
-    filter_select("pt_paper", "Paper (years of data)", sd_pts, ~paper_label, multiple = FALSE)
-  ),
-  plot_ly(sd_pts, x = ~x, y = ~value, split = ~line, color = ~role,
-          colors = c(Treatment = COL_TREATMENT, Control = COL_CONTROL),
-          linetype = ~role, linetypes = c(Treatment = "solid", Control = "dash"),
-          symbol = ~marker_symbol,
-          symbols = c("Single year or season" = "circle", "Pooled over years" = "circle-open"),
-          type = "scatter", mode = "lines+markers", marker = list(size = 9),
-          text = ~hover, hoverinfo = "text", showlegend = FALSE, height = 460) |>
-    layout(xaxis = list(title = "Year (seasons as points within the year)", dtick = 1,
-                        tickangle = 0),
-           yaxis = list(title = "Value (paper's own currency and unit)", rangemode = "tozero"),
-           margin = list(t = 20)),
-  datatable(sd_pts, rownames = FALSE, class = "compact stripe hover", width = "100%",
-            colnames = setNames(c("arm_where", "role", "when", "value", "unit", "items"),
-                                c("Treatment / control", "Role", "Year or season", "Value", "Unit",
-                                  "Cost items included")),
-            options = list(pageLength = 10, dom = "tip",
-                           columnDefs = list(list(visible = FALSE,
-                                                  targets = seq(6, ncol(pts) - 1)))))
-)
-```
-
-```{r defaults, results = "asis"}
-# crosstalk has no default selection and does not link one dropdown to
-# another. This script (1) sets the outcome and paper filters on load, so the
-# page does not open with every outcome and paper drawn at once, and (2) keeps
-# the paper dropdown to the papers that report the chosen outcome, most years
-# first, switching to the first of them when the current paper has none.
-papers_by_outcome <- pts |>
-  distinct(Outcome, paper_label) |>
-  mutate(paper_label = as.character(paper_label)) |>
-  arrange(Outcome, match(paper_label, paper_years$paper_label)) |>
-  group_by(Outcome) |>
-  summarise(papers = list(paper_label), .groups = "drop")
-papers_by_outcome <- setNames(papers_by_outcome$papers, papers_by_outcome$Outcome)
-
-cat(sprintf('<script>
-window.addEventListener("load", function () {
-  var papersByOutcome = %3$s;
-  var tries = 0;
-  (function setup() {
-    var po = document.querySelector("#po_outcome select");
-    var outcome = document.querySelector("#pt_outcome select");
-    var paper = document.querySelector("#pt_paper select");
-    if (!(po && po.selectize && outcome && outcome.selectize && paper && paper.selectize)) {
-      if (tries++ < 50) setTimeout(setup, 100);
-      return;
-    }
-    var allPapers = Object.assign({}, paper.selectize.options);
-    function limitPapers(chosen) {
-      var sel = paper.selectize;
-      var keep = papersByOutcome[chosen] || Object.keys(allPapers);
-      var current = sel.getValue();
-      sel.clearOptions(true);
-      keep.forEach(function (v) { if (allPapers[v]) sel.addOption(allPapers[v]); });
-      sel.refreshOptions(false);
-      sel.setValue(keep.indexOf(current) >= 0 ? current : keep[0]);
-    }
-    outcome.selectize.on("change", function (v) { limitPapers(v); });
-    po.selectize.setValue(%1$s);
-    outcome.selectize.setValue(%1$s);
-    limitPapers(%1$s);
-    paper.selectize.setValue(%2$s);
-  })();
-});
-</script>', jsonlite::toJSON(DEFAULT_OUTCOME, auto_unbox = TRUE),
-            jsonlite::toJSON(default_paper, auto_unbox = TRUE),
-            jsonlite::toJSON(papers_by_outcome, auto_unbox = FALSE)))
-```
-
-### What the costs include
-
-For each cost item, how many papers' cost figures include it, leave it out, or do not say, across all cost outcomes (variable, total, labour ...). A paper counts as including an item when any of its cost figures does. Costs that leave out labour or land are not comparable with costs that include them.
-
-```{r cost-items}
-cost_items <- money |>
-  filter(Outcome %in% COST_OUTCOMES) |>
-  select(StudyID, all_of(COST_ITEMS)) |>
-  pivot_longer(all_of(COST_ITEMS), names_to = "item", values_to = "flag") |>
-  group_by(StudyID, item) |>
-  summarise(status = case_when(any(grepl("^[(]?yes", flag, ignore.case = TRUE)) ~ "Included",
-                               any(grepl("^no", flag, ignore.case = TRUE)) ~ "Not included",
-                               TRUE ~ "Not recorded"),
-            .groups = "drop") |>
-  count(item, status) |>
-  mutate(item = unname(setNames(COST_ITEM_SHORT, COST_ITEMS)[item]),
-         status = factor(status, levels = c("Included", "Not included", "Not recorded")))
-item_order <- cost_items |>
-  filter(status == "Included") |>
-  arrange(n) |>
-  pull(item)
-item_order <- c(setdiff(unique(cost_items$item), item_order), item_order)
-n_cost_papers <- n_distinct(money$StudyID[money$Outcome %in% COST_OUTCOMES])
-
-plot_ly(cost_items, y = ~factor(item, levels = item_order), x = ~n, color = ~status,
-        colors = c("Included" = "#1f6fb4", "Not included" = "#fdae61", "Not recorded" = "#d9d9d9"),
-        type = "bar", orientation = "h", height = 380,
-        text = ~paste0(item, ": ", n, " paper(s), ", tolower(status)),
-        hoverinfo = "text", textposition = "none") |>
-  layout(barmode = "stack",
-         title = list(text = paste0("Cost items in the ", n_cost_papers, " papers reporting costs"), x = 0),
-         xaxis = list(title = "Papers"), yaxis = list(title = ""),
-         legend = list(orientation = "h", y = -0.2))
-```
-
-## 2. The practices
-
-The review's practice vocabulary, written by Pete Steward (`catalogues/vocab_practices.csv`; the full definitions and rules are in `docs/synthesis/01-practice-definitions.md`). Each practice has a definition, the farming system it applies to, the comparator a study must use, its ERA practice codes, and what does not count as the practice. Extraction records every value against one of these codes, and sections 3 and 4 count records by them. The number on each practice is how many records the screening included that name it (section 4 explains how). Click a practice to see its definition; practices not taken forward or out of scope are listed so they can be named as reasons to exclude.
+The review's practice vocabulary, written by Pete Steward (`catalogues/vocab_practices.csv`; the full definitions and rules are in `docs/synthesis/01-practice-definitions.md`). Each practice has a definition, the farming system it applies to, the comparator a study must use, its ERA practice codes, and what does not count as the practice. Extraction records every value against one of these codes, and sections 2 and 3 count records by them. The number on each practice is how many records the screening included that name it (section 3 explains how). Click a practice to see its definition; practices not taken forward or out of scope are listed so they can be named as reasons to exclude.
 
 **Following the practice register `r register_version`.** The practice register (TNC and the Alliance, [CC4A-SSA/cc4adapt](https://cc4a-ssa.github.io/cc4adapt/practice_definitions/)) is the list of practices the project has agreed, with IDs such as C1.1 and G1.1. On 24 November 2026 the review was brought in line with register `r register_version` (2 November 2026; GitHub issue #23):
 
-- **Shaded perennials in.** Shade trees in coffee, cocoa and tea (register C3.3) are now in scope, as `shaded_perennials` (they were "multistrata shade trees", out of scope). They got their own OpenAlex search, and the records excluded before were screened again (section 4).
-- **Nutrient management out.** Nutrient management / ISFM (C1.3) was dropped from the register and is not taken forward. Its records are not extracted, and its rows already extracted are kept in separate workbooks (section 5).
+- **Shaded perennials in.** Shade trees in coffee, cocoa and tea (register C3.3) are now in scope, as `shaded_perennials` (they were "multistrata shade trees", out of scope). They got their own OpenAlex search, and the records excluded before were screened again (section 3).
+- **Nutrient management out.** Nutrient management / ISFM (C1.3) was dropped from the register and is not taken forward. Its records are not extracted, and its rows already extracted are kept in separate workbooks (section 4).
 - **Feed management narrowed.** The register's G1.1 counts feed grown on the farm, conserved feed and cut and carry. Supplementation with bought-in concentrates is now its own sub-practice, extracted but not pooled with the rest. Treating crop residues is kept in until the register decides on it.
 - **Biochar feedstock recorded.** The register leaves out biochar made from forest residues; the review records each study's feedstock and flags forest residues rather than excluding them.
 - **A check against drift.** Each practice code's register row is in `catalogues/crosswalk_register.csv`, shown on each practice below. `py/check_register.py` compares the two with the published register and stops a new extraction batch when they disagree.
@@ -831,19 +446,19 @@ for (sc in names(SCOPE_LABELS)) {
 }
 ```
 
-## 3. The OpenAlex search
+## 2. The OpenAlex search
 
 The 2022 data are not enough on their own, so the literature was searched again in OpenAlex on `r search_date`: **`r overall$searches` searches**, one for each of `r n_search_groups` keyword groups and the three outcome blocks (adoption; costs, returns and incentives; carbon finance), each combined with the Africa terms and limited to papers from 1990 to 2026. The search terms are in `docs/synthesis/key-words.xlsx`. Together the searches returned `r fmt(overall$hits)` hits; many papers are found by more than one search, which leaves **`r fmt(nrow(records))` unique records**.
 
 Section 4 follows these hits through the screening.
 
-## 4. Title and abstract screening
+## 3. Title and abstract screening
 
 Every record was screened on its title and abstract by a GPT model (gpt-4.1-mini), following the ERA screening workflow. The model answers one question per criterion: is the study in Africa, does it study one of the practices, does it report costs, adoption or carbon income, and what kind of study is it. Code then turns the answers into include, exclude or unsure, so every decision names the criterion that set it. Papers the 2022 reviewers included were shown to the model as examples. OpenAlex holds no abstract for some records; `R/01_search/fill_abstracts.R` found **`r fmt(abstracts_found)`** of them elsewhere (Europe PMC, Semantic Scholar, Crossref and the publishers' own pages), and those records were screened on their abstract.
 
-**Practice check.** The screening model was shown the `r n_search_groups` broader search keyword groups, not the definitions in section 2, so it also kept studies of, for example, plain manure or fertiliser rates, general irrigation or intercropping, which no defined practice covers. The `r fmt(n_checked)` included records whose title and abstract named no defined practice (`R/03_screen/tag_practices.R` looks for each practice's synonyms) were checked again by the same GPT model, against each practice's definition and what does not count (`R/03_screen/classify_practices.R`, US$`r sprintf("%.2f", check_cost)`). `r fmt(n_check_kept)` fit an in scope practice and stay included; **`r fmt(n_check_excluded)` were excluded**. A person's QC decision stands over the model's throughout.
+**Practice check.** The screening model was shown the `r n_search_groups` broader search keyword groups, not the definitions in section 1, so it also kept studies of, for example, plain manure or fertiliser rates, general irrigation or intercropping, which no defined practice covers. The `r fmt(n_checked)` included records whose title and abstract named no defined practice (`R/03_screen/tag_practices.R` looks for each practice's synonyms) were checked again by the same GPT model, against each practice's definition and what does not count (`R/03_screen/classify_practices.R`, US$`r sprintf("%.2f", check_cost)`). `r fmt(n_check_kept)` fit an in scope practice and stay included; **`r fmt(n_check_excluded)` were excluded**. A person's QC decision stands over the model's throughout.
 
-**Shaded perennials.** When shaded perennials came into scope (section 2), the `r shade_searches` new OpenAlex searches for them returned `r fmt(shade_hits)` hits and `r shade_search[["n"]]` records not found before; the model included `r shade_search[["include"]]`, was unsure of `r shade_search[["unsure"]]` and excluded `r shade_search[["exclude"]]`. The `r shade_rescreen[["n"]]` records excluded earlier that name a shade crop or multistrata system were screened again under the new scope: `r shade_rescreen[["include"]]` included, `r shade_rescreen[["unsure"]]` unsure, `r shade_rescreen[["exclude"]]` still excluded. All `r shade_unsure_sent` unsure records were sent on to the full-text screen, where the agent decides from the paper. The model cost US$`r sprintf("%.2f", shade_cost)`.
+**Shaded perennials.** When shaded perennials came into scope (section 1), the `r shade_searches` new OpenAlex searches for them returned `r fmt(shade_hits)` hits and `r shade_search[["n"]]` records not found before; the model included `r shade_search[["include"]]`, was unsure of `r shade_search[["unsure"]]` and excluded `r shade_search[["exclude"]]`. The `r shade_rescreen[["n"]]` records excluded earlier that name a shade crop or multistrata system were screened again under the new scope: `r shade_rescreen[["include"]]` included, `r shade_rescreen[["unsure"]]` unsure, `r shade_rescreen[["exclude"]]` still excluded. All `r shade_unsure_sent` unsure records were sent on to the full-text screen, where the agent decides from the paper. The model cost US$`r sprintf("%.2f", shade_cost)`.
 
 ### From search to included
 
@@ -926,15 +541,145 @@ wb <- screen |> filter(wb_africa_included)
 - **Unsure.** Of the `r sum(qc_rows$qc_sample == "decide unsure")` unsure records with an abstract, the person included `r sum(qc_rows$qc_sample == "decide unsure" & qc_rows$qc == "include")`.
 - **Against the 2022 reviewers.** The search found `r nrow(wb)` African papers the 2022 reviewers included. The screening keeps `r sum(wb$final != "exclude")` of them (`r round(100 * mean(wb$final != "exclude"))`%) for full text or for a person to decide.
 
-## 5. Full texts and data extraction
+## 4. Full texts: what is available
 
-### Full texts
+The `r fmt(overall$included)` included records went to a shared Zotero library: **`r fmt(n_pdf)` PDFs** are in hand and `r fmt(n_pdf_missing)` still need a copy. Each paper with a PDF is read in full by a Claude Code agent following the written extraction rules (`docs/synthesis/fulltext_extraction_rules.md`), and checked by a second agent. Every value carries its page, a verbatim quote and whether it was measured in the field, reported in a survey or modelled; `py/check_extraction.py` confirms each quote is on its page and each number is in its quote. Batches are merged with the 2022 World Bank cost rows into one workbook.
 
-The `r fmt(overall$included)` included records went to a shared Zotero library, which fetched the PDFs it could find. **`r fmt(n_pdf)` PDFs** are in hand; the other `r fmt(n_pdf_missing)` still need a copy, through Zotero's "Find Available PDFs" or library access.
+```{r merge-data}
+# The latest merged workbook (py/batch.py merge): the checked batches plus the
+# WB 2022 cost rows, with US dollar columns. Used here and in sections 5 and 6.
+merge_files <- list.files(DIR_EXTRACT_MERGES, "^merge_[0-9_-]+\\.xlsx$", full.names = TRUE)
+merge_file <- merge_files[which.max(file.mtime(merge_files))]
+merge_name <- sub("\\.xlsx$", "", basename(merge_file))
+cr <- readxl::read_excel(merge_file, sheet = "cost_return", col_types = "text")
+ad <- readxl::read_excel(merge_file, sheet = "adoption", col_types = "text")
+cb <- if ("carbon" %in% readxl::excel_sheets(merge_file))
+  readxl::read_excel(merge_file, sheet = "carbon", col_types = "text") else ad[0, ]
 
-### How the data are extracted
+# Every data row, by outcome. Rows of papers rejected at the check (status.csv)
+# are left out; the WB 2022 rows are all kept.
+kept_ids <- by_outcome$record_id[by_outcome$decision %in% "include"]
+OUTCOME_KINDS <- c("Costs and returns" = "#1f6fb4", "Adoption" = "#31a354",
+                   "Carbon finance" = "#8c6bb1")
+avail <- bind_rows(
+  mutate(select(cr, any_of(c("source", "record_id", "country", "practice"))), kind = "Costs and returns"),
+  mutate(select(ad, any_of(c("source", "record_id", "country", "practice"))), kind = "Adoption"),
+  mutate(select(cb, any_of(c("source", "record_id", "country", "practice"))), kind = "Carbon finance")) |>
+  filter(source == "WB 2022" | record_id %in% kept_ids, !is.na(practice)) |>
+  mutate(source = coalesce(source, "CC4A 2026"),
+         kind = factor(kind, names(OUTCOME_KINDS)),
+         label = coalesce(PRACTICE_NAMES[practice], tools::toTitleCase(gsub("_", " ", practice))))
+avail_country <- avail |>
+  mutate(iso3 = strsplit(coalesce(country, ""), "[;,/] *")) |>
+  unnest(iso3) |>
+  mutate(iso3 = trimws(iso3)) |>
+  filter(nzchar(iso3))
+n_avail <- n_distinct(avail$record_id)
+n_avail_wb <- n_distinct(avail$record_id[avail$source == "WB 2022"])
+n_avail_countries <- n_distinct(avail_country$iso3)
+```
 
-Each paper is read in full by a Claude Code agent, which follows the written extraction rules (`docs/synthesis/fulltext_extraction_rules.md`, now version 0.3.1). The agent first decides whether the paper stays in, against the same criteria as the screening, and then extracts three kinds of data: **costs and returns** (in the 2022 World Bank template's outcomes and cost columns), **adoption** and **carbon finance**. Every value carries its page, where on the page it sits (table, row and column, or figure panel), a verbatim quote, and whether it was field-measured, reported in a survey or modelled. Values are taken as printed; the agent does not calculate. A script (`py/check_extraction.py`) then confirms that every quote is on its page and every number is in its quote, and lists the values read from figures for a person to check by eye.
+### What is available across Africa
+
+The latest merge (`r merge_name`) holds values from **`r n_avail` papers** in **`r n_avail_countries` African countries**: `r n_avail - n_avail_wb` read in full and kept by this review and `r n_avail_wb` from the 2022 World Bank extraction (a paper in both counts once). That is `r fmt(sum(avail$kind == "Costs and returns"))` cost and return values, `r fmt(sum(avail$kind == "Adoption"))` adoption values and `r fmt(sum(avail$kind == "Carbon finance"))` carbon finance values. `r fmt(n_to_extract)` included papers with a PDF are still to be read, so these counts will grow. The map counts papers by country (a paper with sites in two countries counts in both); the bars count papers per practice and outcome. Hover for numbers.
+
+```{r avail-map-practices}
+map_d <- avail_country |>
+  group_by(iso3) |>
+  summarise(papers = n_distinct(record_id),
+            cr = n_distinct(record_id[kind == "Costs and returns"]),
+            ad = n_distinct(record_id[kind == "Adoption"]), .groups = "drop") |>
+  mutate(name = coalesce(countrycode::countrycode(iso3, "iso3c", "country.name", warn = FALSE), iso3),
+         hover = paste0("<b>", name, "</b>: ", papers, " papers<br>", cr, " with costs and returns<br>",
+                        ad, " with adoption"))
+prac_d <- avail |>
+  group_by(label, kind) |>
+  summarise(papers = n_distinct(record_id), .groups = "drop") |>
+  left_join(count(distinct(avail_country, label, kind, iso3), label, kind, name = "countries"),
+            by = c("label", "kind"))
+prac_levels <- avail |> group_by(label) |> summarise(t = n_distinct(record_id)) |>
+  arrange(t) |> pull(label)
+bscols(
+  widths = c(6, 6),
+  plot_ly(map_d, type = "choropleth", locations = ~iso3, z = ~papers,
+          colorscale = "Blues", reversescale = TRUE, height = 500, text = ~hover,
+          hoverinfo = "text", colorbar = list(title = "Papers", len = 0.6)) |>
+    layout(title = list(text = "Papers with data, by country", x = 0),
+           geo = list(scope = "africa", showframe = FALSE, showcountries = TRUE),
+           margin = list(l = 0, r = 0, t = 40, b = 0)),
+  plot_ly(prac_d, y = ~factor(label, prac_levels), x = ~papers, color = ~kind,
+          colors = OUTCOME_KINDS, type = "bar", orientation = "h", height = 500,
+          text = ~paste0("<b>", label, "</b><br>", kind, ": ", papers, " papers, ", countries,
+                         " countries"),
+          hoverinfo = "text", textposition = "none",
+          marker = list(line = list(color = "#fff", width = 1))) |>
+    layout(barmode = "group", title = list(text = "Papers per practice and outcome", x = 0),
+           xaxis = list(title = "Papers"), yaxis = list(title = ""),
+           legend = list(orientation = "h", y = -0.12), margin = list(l = 10))
+)
+```
+
+Papers per practice and outcome, and how many countries they cover. A paper reporting both costs and adoption counts in both columns.
+
+```{r avail-table}
+avail |>
+  group_by(Practice = label) |>
+  summarise(`Costs and returns` = n_distinct(record_id[kind == "Costs and returns"]),
+            Adoption = n_distinct(record_id[kind == "Adoption"]),
+            `Carbon finance` = n_distinct(record_id[kind == "Carbon finance"]),
+            `All papers` = n_distinct(record_id),
+            `of which WB 2022` = n_distinct(record_id[source == "WB 2022"]),
+            .groups = "drop") |>
+  left_join(avail_country |> group_by(Practice = label) |>
+              summarise(Countries = n_distinct(iso3)), by = "Practice") |>
+  arrange(desc(`All papers`)) |>
+  knitr::kable(align = "lrrrrrr")
+```
+
+### Papers read and rejected, by outcome
+
+The papers this review has read in full so far. A paper is **extracted** for an outcome when values for it were taken (a costs paper that also reports adoption counts under both); a **rejected** paper counts under each outcome whose search found it. The last row counts each paper once. The chart follows every included record, including those not read yet.
+
+```{r outcome-table}
+# Extracted: papers with values extracted for the outcome (outcomes_found).
+# Rejected: rejected papers whose search found them under the outcome
+# (included_records.csv "outcomes"). A paper can count under several.
+OUTCOME_KEYS <- c("Costs, returns and incentives" = "cost_return", "Adoption" = "adoption",
+                  "Carbon finance" = "carbon")
+read_papers <- included_all |>
+  select(record_id) |>
+  left_join(read.csv(FILE_INCLUDED, colClasses = "character")[, c("record_id", "outcomes")],
+            by = "record_id") |>
+  inner_join(filter(by_outcome, !is.na(decision)), by = "record_id")
+split_table <- bind_rows(lapply(names(OUTCOME_KEYS), function(o) tibble(
+  Outcome = o,
+  Extracted = sum(read_papers$decision == "include" &
+                    grepl(OUTCOME_KEYS[[o]], read_papers$outcomes_found)),
+  Rejected = sum(read_papers$decision == "exclude" &
+                   grepl(o, read_papers$outcomes, fixed = TRUE)))))
+bind_rows(split_table,
+          tibble(Outcome = "All papers (each counted once)",
+                 Extracted = sum(read_papers$decision == "include"),
+                 Rejected = sum(read_papers$decision == "exclude"))) |>
+  knitr::kable(align = "lrr", format.args = list(big.mark = ","))
+```
+
+```{r outcome-chart}
+oc <- by_outcome |>
+  count(outcome_folder, stage) |>
+  group_by(outcome_folder) |>
+  mutate(share = n / sum(n),
+         hover = paste0("<b>", outcome_folder, "</b><br>", stage, ": ", fmt(n), " (",
+                        round(100 * share), "% of ", fmt(sum(n)), ")")) |>
+  ungroup()
+plot_ly(oc, y = ~factor(outcome_folder, rev(OUTCOME_ORDER)), x = ~n, color = ~stage,
+        colors = STAGES, type = "bar", orientation = "h", text = ~hover, hoverinfo = "text",
+        textposition = "none", height = 380,
+        marker = list(line = list(color = "#fff", width = 1))) |>
+  layout(barmode = "stack", title = list(text = "Where each included record is, by outcome folder", x = 0),
+         xaxis = list(title = "Included records"), yaxis = list(title = ""),
+         legend = list(orientation = "h", y = -0.25), margin = list(l = 10))
+```
 
 ### Testing against the 2022 World Bank extraction
 
@@ -950,46 +695,6 @@ cmp |>
   knitr::kable(align = "lrrrl")
 ```
 
-The test also changed the rules, to version 0.2.0: practice columns carrying the vocabulary's sub-practices (section 2), every year or season as its own row, the paper's own control in factorial trials, and the 2022 definitions of gross margin and net return. Version 0.3.0 (24 November 2026) follows the practice register (section 2): a new reason to exclude a paper, *practice out of scope*, the biochar feedstock column, and the bought-in feed sub-practice. Version 0.3.1 (27 November 2026) adds Namita's answers from checking batches 1 and 2: how to code animal fattening returns, before and after changes, values not paid in cash (fertiliser replacement, willingness to pay) and discounted cash flows, and when a paper is excluded.
-
-### The 30-paper pilot
-
-Thirty included records, spread across the practices and the three outcome blocks, were extracted as a pilot. The agents kept **`r sum(pilot$decision == "include")`** and excluded `r sum(pilot$decision == "exclude")` on the full text (`r sum(pilot$exclude_reason == "no_outcome_data", na.rm = TRUE)` reported no cost, adoption or carbon data; `r sum(pilot$exclude_reason == "no_defined_practice", na.rm = TRUE)` did not study a defined practice), so the screening's includes still need the full-text check. From the papers kept they extracted **`r fmt(sum(pilot$cost_return))` cost and return values, `r fmt(sum(pilot$adoption))` adoption values and `r fmt(sum(pilot$carbon))` carbon finance values**. A person checked the extractions against the PDFs. Extraction took about 11 minutes of agent time per paper (9 to 15), against a median of 30 minutes per paper for the manual extraction in 2022.
-
-```{r pilot-table}
-pilot |>
-  arrange(desc(decision), outcome_folder, record_id) |>
-  transmute(Record = record_id, Title = title, `Searched for` = outcome_folder,
-            Decision = ifelse(decision == "include", "Kept",
-                              paste0("Excluded: ", gsub("_", " ", sub("^no_", "no ", exclude_reason)))),
-            `Costs and returns` = cost_return, Adoption = adoption, `Carbon finance` = carbon) |>
-  DT::datatable(rownames = FALSE, filter = "top",
-                options = list(pageLength = 10, dom = "tip", autoWidth = TRUE))
-```
-
-### The extracted cost and return values
-
-Every cost and return value from the pilot and the 2022 test, `r fmt(nrow(all_cost))` in all. Search or filter any column; the quote is the text the value was read from.
-
-```{r cost-values}
-all_cost |>
-  DT::datatable(rownames = FALSE, filter = "top",
-                options = list(pageLength = 10, scrollX = TRUE, dom = "tip",
-                               columnDefs = list(list(width = "320px", targets = ncol(all_cost) - 1))))
-```
-
-### Extraction in batches
-
-The included records with a PDF are now extracted 30 at a time (`py/batch.py`), the costs folder first, each batch with its own workbook for a person to check. A second Claude Code agent reads each paper again against the first agent's extraction and lists errors, queries and missed values for the person. In Zotero each extracted paper moves into its outcome folder's "1. Extracted" or "2. Rejected", tagged with its batch and, if rejected, the reason. Rows naming only practices that are out of scope (mostly nutrient management, section 2) were moved out of the batch workbooks into a separate one; a paper left with no rows is rejected as *practice out of scope*. Rows a person drops at the check (a decision against them, or their paper excluded) stay in the extraction files as a record but leave the workbook's data sheets.
-
-```{r batches}
-batches |>
-  transmute(Batch = sprintf("%03d", n), Papers, Kept, Excluded, `Why excluded`,
-            `Costs and returns`, Adoption, `Carbon finance`, `Rows moved out of scope`,
-            Checked) |>
-  knitr::kable(align = "lrrrlrrrrl")
-```
-
 ### Records left out because their practices are out of scope
 
 `r fmt(nrow(scope_excluded))` included records (`r sum(scope_excluded$has_pdf == "yes")` with a PDF) are tagged only with practices that are not taken forward or out of scope, so they are not extracted. They were moved to their outcome folder's "2. Rejected" in Zotero, tagged "excluded: practice out of scope". The list is made again after any change of scope (`py/batch.py scope`), and a record that comes back into scope leaves it.
@@ -1000,16 +705,7 @@ scope_by_practice |>
   knitr::kable(align = "lr")
 ```
 
-## 6. An example analysis: a practice's cost over the years
-
-```{r cost-over-time-data}
-# The latest merged workbook (py/batch.py merge): the checked batches plus the
-# WB 2022 cost rows, with US dollar columns.
-merge_files <- list.files(DIR_EXTRACT_MERGES, "^merge_[0-9_-]+\\.xlsx$", full.names = TRUE)
-merge_file <- merge_files[which.max(file.mtime(merge_files))]
-merge_name <- sub("\\.xlsx$", "", basename(merge_file))
-cr <- readxl::read_excel(merge_file, sheet = "cost_return", col_types = "text")
-```
+## 5. An example analysis: a practice's cost over the years
 
 A first try at the analysis Chun Song has in mind: **what a practice costs, year by year, across every study and site**, from the latest merged workbook (`r merge_name`: the checked batches plus the 2022 World Bank cost rows). Each point is one treatment arm's cost per hectare in **constant 2020 US dollars** (converted at the year's average official exchange rate, then deflated with the US consumer price index); the line is the **median per year** over all the points of that year. Hover a point for the study, country and arm. Choose the practice above the chart.
 
@@ -1126,11 +822,103 @@ cost_pts |>
 
 `r n_cost_left <- sum(cr$outcome %in% TIME_OUTCOMES) - nrow(cost_pts); ""`Not plotted: `r n_cost_left` total and variable cost values with no calendar year, a unit other than per hectare (per farm, per animal), or no currency (column `usd_note` in the merged workbook says which).
 
+## 6. Adoption: what share of households use each practice
+
+A first look at the adoption data: **the share of households (or farmers) using a practice**, from the adoption sheet of the latest merged workbook (`r merge_name`). Only rows that report an adoption rate as a share of households are used; driver estimates (regression coefficients, marginal effects, odds ratios), counts of farmers, areas and dis-adoption are left out. A share printed as a fraction is turned into a percent.
+
+Each paper is averaged first (a paper reporting one rate per district or per year gives one value per practice), so a paper with many rows counts no more than one with a single rate. A paper reporting rates both inside and outside a project gives one value for each. The middle half is the range of the middle 50% of papers.
+
+Read it as a sketch, not a result. Papers define adoption differently (ever or currently using, on any plot or a given share of the farm), many sample where the practice is promoted, and some report rates only for a project's own farmers, which run higher.
+
+```{r adoption-data}
+# Adoption rates: share of households using the practice, in percent.
+OUTSIDE_PROJECT <- c("non_project", "national_general", "pre_project_baseline")
+SETTING_COLOURS <- c("Outside projects" = "#1f6fb4", "Within a project" = "#fdae61")
+ad_rates <- ad |>
+  filter(record_id %in% kept_ids, kind %in% "rate", measure %in% "share_households",
+         unit %in% c("percent", "fraction")) |>
+  mutate(value = suppressWarnings(as.numeric(value)),
+         value = ifelse(unit == "fraction", 100 * value, value),
+         setting = ifelse(context %in% OUTSIDE_PROJECT, names(SETTING_COLOURS)[1],
+                          names(SETTING_COLOURS)[2]),
+         label = coalesce(PRACTICE_NAMES[practice], tools::toTitleCase(gsub("_", " ", practice)))) |>
+  filter(!is.na(value), value >= 0, value <= 100)
+
+# One value per paper, practice and setting: the mean of the paper's rates.
+ad_papers <- ad_rates |>
+  group_by(record_id, title, practice, label, setting) |>
+  summarise(rate = mean(value), rates = n(),
+            countries = paste(sort(unique(country)), collapse = ", "), .groups = "drop") |>
+  mutate(hover = paste0("<b>", substr(title, 1, 90), "</b><br>", countries, " | ", setting,
+                        "<br>Mean adoption: ", round(rate, 1), "% (", rates, " rate",
+                        ifelse(rates > 1, "s", ""), ")"))
+
+ad_summary <- ad_papers |>
+  group_by(practice, label) |>
+  summarise(papers = n_distinct(record_id), median = median(rate), mean = mean(rate),
+            q1 = quantile(rate, 0.25), q3 = quantile(rate, 0.75), .groups = "drop") |>
+  arrange(median)
+```
+
+The share of households using each practice, **`r n_distinct(ad_papers$record_id)` papers** and `r fmt(nrow(ad_rates))` rates. Each dot is one paper's mean rate, coloured by whether it was measured outside or within a project; the black diamond is the median across papers. Practices are ordered by that median. Hover a dot for the paper.
+
+```{r adoption-chart}
+ad_levels <- ad_summary$label
+set.seed(1)
+ad_plot <- ad_papers |>
+  mutate(y = match(label, ad_levels) + runif(n(), -0.18, 0.18))
+p <- plot_ly(height = 120 + 42 * length(ad_levels))
+for (s in names(SETTING_COLOURS)) {
+  d <- filter(ad_plot, setting == s)
+  if (!nrow(d)) next
+  p <- add_trace(p, data = d, x = ~rate, y = ~y, type = "scatter", mode = "markers", name = s,
+                 text = ~hover, hoverinfo = "text",
+                 marker = list(color = SETTING_COLOURS[[s]], size = 9, opacity = 0.8,
+                               line = list(color = "#fff", width = 1.5)))
+}
+p |>
+  add_trace(data = ad_summary, x = ~median, y = ~match(label, ad_levels), type = "scatter",
+            mode = "markers", name = "Median across papers",
+            text = ~paste0("<b>", label, "</b><br>Median ", round(median), "% across ", papers,
+                           " papers<br>Middle half: ", round(q1), "% to ", round(q3), "%"),
+            hoverinfo = "text",
+            marker = list(color = "#222", size = 12, symbol = "diamond",
+                          line = list(color = "#fff", width = 1.5))) |>
+  layout(xaxis = list(title = "Households using the practice (%)", range = c(-2, 102),
+                      ticksuffix = "%", zeroline = FALSE),
+         yaxis = list(title = "", tickvals = seq_along(ad_levels), ticktext = ad_levels,
+                      range = c(0.4, length(ad_levels) + 0.6), showgrid = FALSE),
+         legend = list(orientation = "h", y = -0.15), margin = list(l = 10))
+```
+
+Average adoption per practice. **Median** and **mean** are across papers (each paper's own mean first); the last two columns give the median outside and within projects, with the number of papers in brackets.
+
+```{r adoption-table}
+by_setting <- ad_papers |>
+  group_by(label, setting) |>
+  summarise(v = paste0(round(median(rate)), "% (", n_distinct(record_id), ")"), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = setting, values_from = v)
+ad_summary |>
+  left_join(ad_papers |> mutate(iso3 = strsplit(coalesce(countries, ""), "[;,/] *")) |>
+              unnest(iso3) |> mutate(iso3 = trimws(iso3)) |> filter(nzchar(iso3)) |>
+              group_by(label) |> summarise(Countries = n_distinct(iso3)), by = "label") |>
+  left_join(by_setting, by = "label") |>
+  arrange(desc(papers)) |>
+  transmute(Practice = label, Papers = papers, Countries,
+            `Median (%)` = round(median), `Mean (%)` = round(mean),
+            `Middle half (%)` = paste0(round(q1), " to ", round(q3)),
+            `Outside projects` = coalesce(.data[["Outside projects"]], ""),
+            `Within a project` = coalesce(.data[["Within a project"]], "")) |>
+  knitr::kable(align = "lrrrrrrr")
+```
+
 ## 7. Next steps
 
-1. **Extraction at scale.** Batch 3 next, under rules 0.3.3, with the two shade-crop papers from batch 2 that were rejected before shaded perennials came into scope; then the remaining included records with a PDF, 30 at a time, each checked by a person.
-2. **Full texts.** Find PDFs for the `r fmt(n_pdf_missing)` included records that have none yet.
-3. **Practice register.** Follow the register's open questions (crop residue treatment under G1.1, the C1.1 scope, C3.3 mapping), and run `py/check_register.py` when it changes.
+1. **Extraction at scale.** Batch `r nrow(batches) + 1` next: the `r fmt(n_to_extract)` included records with a PDF still to read, 30 at a time, with the resolver settling open points by precedent.
+2. **For a person.** Review the auto settled blocks in the rules and `left_for_a_person.md` (cocoa certification, tied ridging and planting pits, olive and fruit orchards, possible fabrication).
+3. **Records left out unread.** `r fmt(nrow(scope_excluded))` records were left out on their title and abstract tags alone (`r sum(scope_excluded$outcome_folder == "Multiple outcomes")` of them in *Multiple outcomes*); screening their full texts would recover any that do study an in scope practice.
+4. **Full texts.** Find PDFs for the `r fmt(n_pdf_missing)` included records that have none yet.
+5. **Practice register.** Follow the register's open questions (crop residue treatment under G1.1, the C1.1 scope, C3.3 mapping), and run `py/check_register.py` when it changes.
 
 <style>
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 8px 0 18px; }
@@ -1154,4 +942,4 @@ cost_pts |>
 
 ---
 
-*Built by `R/progress_report/progress_report.Rmd` from `data/wb_nbs_extraction_2022_cc4a.xlsx`, `outputs/01_search/`, `outputs/03_screen/screen_scope.csv`, `outputs/04_fulltext/fulltext_index.csv` and `extractions/`. Section 1: African studies only, practice mapping in `catalogues/map_wb2022_practices.csv`, values as extracted in 2022 in each paper's own currency and prices.*
+*Built by `R/progress_report/progress_report.Rmd` from `outputs/01_search/`, `outputs/03_screen/screen_scope.csv`, `outputs/04_fulltext/fulltext_index.csv` and `extractions/` (the latest merged workbook includes the 2022 World Bank rows).*
