@@ -461,6 +461,30 @@ mention them in the paper's `notes`.
 - *A forage grass intercropped in a grain crop and cut, never fed* (oat rows in faba bean) is neither `cover_crops` nor `feed_mgmt`, as the harvested legume in a crop (batch 1): `exclude`, `no_defined_practice`. The forage_not_fed rule covers sole forage plots and barriers only (W2599257848).
 - *An end-of-project adoption area that the project estimated farmers would reach* is kept, `data_type` `modelled`, as projected years are (W2557117713).
 
+**Settled at the check of batch 16 (auto, 06 Dec 2026; for Namita's review, see batch_016/decisions.md)**
+
+- *Hand-hoe planting basins dug in an otherwise untilled field* (conservation farming) are `ca_bundle` `min_till` with `water_harvesting` `yes`, kept as a bundle. Tied ridges stay out of scope (batch 13), because ridging is not reduced tillage (W2613884467).
+- *A model built from the averages of a randomly sampled farmer survey* takes that survey's sampling (`local`), not `not_applicable` (W3189666198).
+- *A pre-project share of a species that the paper says was not then used as the practice* (a fish-poison shrub that later served as green manure) is not adoption: not taken (W2099177671).
+
+**Settled at the check of batch 17 (auto, 06 Dec 2026; for Namita's review, see batch_017/decisions.md)**
+
+- *A record whose PDF and rows were already extracted and checked under another record in an earlier batch* is `exclude`, `duplicate`, naming that record, with every row dropped, even when its own DOI matches the PDF, so that a resolver does not edit a closed batch (W4384828467, duplicate of W4408309258).
+- *Tree-count categories that count every tree on the farm* (woodlots, hedgerows, home gardens and boundary trees together) are not `trees_in_farmlands`: `exclude`, `no_defined_practice` (W2796301242).
+
+**Settled at the check of batch 18 (auto, 06 Dec 2026; for Namita's review, see batch_018/decisions.md)**
+
+- *A questionnaire that separates practices "performed in the area" from practices "you have"*: the household adoption share is the "you have" (ownership) column; the locality column is not taken (W7162068430).
+- *Crops and gum trees "produced from the same land unit simultaneously"* (spatial gum agroforestry, Sudan) are `trees_in_farmlands` parkland, as scattered trees in a crop field (batch 14). The bush-fallow cycle stays `improved_fallow` (W1552617394).
+
+**Settled at the check of batch 19 (auto, 06 Dec 2026; for Namita's review, see batch_019/decisions.md)**
+
+- *Adopter and non-adopter counts in a sample stratified by adoption* (a roster split into adopters and non-adopters, with random draws from each) are kept as a `number_farmers` count out of the sample, never turned into a share. The note says the split is a sampling design (W7162127146, W4416232564).
+
+**Settled at the check of batch 20 (auto, 06 Dec 2026; for Namita's review, see batch_020/decisions.md)**
+
+- *Shares that split a practice's users or disadopters between its variants*, summing to 100 (basins 96% / ripping 4% of disadoption cases; hand hoe / bullock / old ridges among minimum-tillage users), are not adoption or disadoption rates: not taken (W2804672913, W2893609950).
+
 ### adoption
 
 One row per adoption figure or adoption driver.

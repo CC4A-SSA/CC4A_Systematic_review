@@ -219,8 +219,10 @@ SWAPS = {"­": "", "‐": "-", "‑": "-", "‒": "-", "–": "-",
          "—": "-", "−": "-", "‘": "'", "’": "'", "“": '"',
          "”": '"', " ": " ", " ": " ", " ": " ", "·": "."}
 # A minus sign counts only where it cannot be a range dash ("4-5") or a
-# hyphen: at the start, or after a space, bracket or sign.
-NUMBER = re.compile(r"(?:(?<![\w.)])-\s?)?(?:\d{1,3}(?:[ ,]\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)")
+# hyphen: at the start, or after a space, bracket or sign. A decimal printed
+# with no leading zero (".911", common in regression tables) reads as 0.911.
+NUMBER = re.compile(r"(?:(?<![\w.)])-\s?)?(?:\d{1,3}(?:[ ,]\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?"
+                    r"|(?<![\w.])\.\d+)")
 
 
 def normalise(text: str) -> str:
