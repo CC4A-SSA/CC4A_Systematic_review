@@ -3,7 +3,6 @@
 #   that opens in any browser. Finds pandoc in RStudio or Quarto when R
 #   cannot see it on its own.
 # Reads: R/progress_report/progress_report.Rmd
-#        data/wb_nbs_extraction_2022_cc4a.xlsx           (through the Rmd)
 #        outputs/01_search/search_counts.csv              (through the Rmd)
 #        outputs/01_search/search_records_vs_wb2022.csv   (through the Rmd)
 #        outputs/03_screen/screen_scope.csv               (through the Rmd)
