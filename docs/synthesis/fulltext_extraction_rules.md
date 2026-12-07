@@ -546,6 +546,10 @@ mention them in the paper's `notes`.
 
 - *Cover crops that the paper describes as harvested crops* (the farmers list "they are vegetables" as a benefit, or the paper gives pumpkins intercropped with maize as the example) are a harvested intercrop, not `cover_crops`: the rows are not taken. As with undefined agroforestry (batch 22), undefined cover cropping stays `cover_crops` only when the paper describes it nowhere. Green manure rows are unaffected (W2405125897).
 
+**Settled at the check of batch 33 (auto, 07 Dec 2026; for Namita's review, see batch_033/decisions.md)**
+
+- *A count printed in a table header that contradicts the paper's own methods and the table's own pooled means* (users 100 of 200, where the methods and the model use 120 and the pooled means are not the 50/50 average) is dropped, as figures that contradict the paper's tables are in batch 8; the drivers from the model are kept (W3004545078).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
