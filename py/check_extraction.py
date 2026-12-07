@@ -255,7 +255,10 @@ def numbers_in(text: str, readings: bool = False) -> set[float]:
             for raw in (re.sub(r"[.,]", "", m), m.replace(",", ".")):
                 if raw.count(".") <= 1:
                     out.add(round(float(raw), 6))
-    for m in NUMBER.findall(unicodedata.normalize("NFKC", text).replace("−", "-")):
+    # Tables often print a minus as an en dash ("–0.44"); NUMBER still reads a
+    # dash between two numbers ("4–5") as a range, not a sign.
+    text = unicodedata.normalize("NFKC", text).replace("−", "-").replace("–", "-")
+    for m in NUMBER.findall(text):
         raw = re.sub(r"\s", "", m)
         if re.fullmatch(r"-?\d{1,3}(,\d{3})+(\.\d+)?", raw):
             raw = raw.replace(",", "")
