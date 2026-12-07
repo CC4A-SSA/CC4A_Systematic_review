@@ -1,6 +1,6 @@
 ---
 title: "CC4A cost and adoption review: progress"
-subtitle: "The practices, the OpenAlex search, title and abstract screening, and the data available from full texts"
+subtitle: "The practices, the OpenAlex search, title and abstract screening, the data available from full texts, and first looks at cost and adoption"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
 output:
   html_document:
@@ -28,7 +28,9 @@ What it does: The review's progress, step by step, as one interactive page.
      agents against the 2022 data; records left out as out of scope.
   5. An example analysis: a practice's cost per ha over the years, in
      constant 2020 USD, from the latest merged workbook.
-  6. Next steps.
+  6. Adoption: the share of households using each practice, averaged within
+     each paper and then across papers, inside and outside projects.
+  7. Next steps.
 Reads: catalogues/vocab_practices.csv                   the practice vocabulary
        catalogues/crosswalk_register.csv                each practice's row in
                                                         the practice register
@@ -42,7 +44,7 @@ Reads: catalogues/vocab_practices.csv                   the practice vocabulary
        extractions/fulltext/batch_NNN/decisions.md      batches settled by the
                                                         resolver agent
        extractions/fulltext/merges/merge_*.xlsx          the latest merge
-                                                        (sections 4 and 5)
+                                                        (sections 4 to 6)
        outputs/04_fulltext/included_records.csv         each included record's
                                                         outcome folder
        outputs/01_search/search_counts.csv              hits per search
@@ -545,7 +547,7 @@ The `r fmt(overall$included)` included records went to a shared Zotero library: 
 
 ```{r merge-data}
 # The latest merged workbook (py/batch.py merge): the checked batches plus the
-# WB 2022 cost rows, with US dollar columns. Used here and in section 5.
+# WB 2022 cost rows, with US dollar columns. Used here and in sections 5 and 6.
 merge_files <- list.files(DIR_EXTRACT_MERGES, "^merge_[0-9_-]+\\.xlsx$", full.names = TRUE)
 merge_file <- merge_files[which.max(file.mtime(merge_files))]
 merge_name <- sub("\\.xlsx$", "", basename(merge_file))
@@ -820,7 +822,97 @@ cost_pts |>
 
 `r n_cost_left <- sum(cr$outcome %in% TIME_OUTCOMES) - nrow(cost_pts); ""`Not plotted: `r n_cost_left` total and variable cost values with no calendar year, a unit other than per hectare (per farm, per animal), or no currency (column `usd_note` in the merged workbook says which).
 
-## 6. Next steps
+## 6. Adoption: what share of households use each practice
+
+A first look at the adoption data: **the share of households (or farmers) using a practice**, from the adoption sheet of the latest merged workbook (`r merge_name`). Only rows that report an adoption rate as a share of households are used; driver estimates (regression coefficients, marginal effects, odds ratios), counts of farmers, areas and dis-adoption are left out. A share printed as a fraction is turned into a percent.
+
+Each paper is averaged first (a paper reporting one rate per district or per year gives one value per practice), so a paper with many rows counts no more than one with a single rate. A paper reporting rates both inside and outside a project gives one value for each. The middle half is the range of the middle 50% of papers.
+
+Read it as a sketch, not a result. Papers define adoption differently (ever or currently using, on any plot or a given share of the farm), many sample where the practice is promoted, and some report rates only for a project's own farmers, which run higher.
+
+```{r adoption-data}
+# Adoption rates: share of households using the practice, in percent.
+OUTSIDE_PROJECT <- c("non_project", "national_general", "pre_project_baseline")
+SETTING_COLOURS <- c("Outside projects" = "#1f6fb4", "Within a project" = "#fdae61")
+ad_rates <- ad |>
+  filter(record_id %in% kept_ids, kind %in% "rate", measure %in% "share_households",
+         unit %in% c("percent", "fraction")) |>
+  mutate(value = suppressWarnings(as.numeric(value)),
+         value = ifelse(unit == "fraction", 100 * value, value),
+         setting = ifelse(context %in% OUTSIDE_PROJECT, names(SETTING_COLOURS)[1],
+                          names(SETTING_COLOURS)[2]),
+         label = coalesce(PRACTICE_NAMES[practice], tools::toTitleCase(gsub("_", " ", practice)))) |>
+  filter(!is.na(value), value >= 0, value <= 100)
+
+# One value per paper, practice and setting: the mean of the paper's rates.
+ad_papers <- ad_rates |>
+  group_by(record_id, title, practice, label, setting) |>
+  summarise(rate = mean(value), rates = n(),
+            countries = paste(sort(unique(country)), collapse = ", "), .groups = "drop") |>
+  mutate(hover = paste0("<b>", substr(title, 1, 90), "</b><br>", countries, " | ", setting,
+                        "<br>Mean adoption: ", round(rate, 1), "% (", rates, " rate",
+                        ifelse(rates > 1, "s", ""), ")"))
+
+ad_summary <- ad_papers |>
+  group_by(practice, label) |>
+  summarise(papers = n_distinct(record_id), median = median(rate), mean = mean(rate),
+            q1 = quantile(rate, 0.25), q3 = quantile(rate, 0.75), .groups = "drop") |>
+  arrange(median)
+```
+
+The share of households using each practice, **`r n_distinct(ad_papers$record_id)` papers** and `r fmt(nrow(ad_rates))` rates. Each dot is one paper's mean rate, coloured by whether it was measured outside or within a project; the black diamond is the median across papers. Practices are ordered by that median. Hover a dot for the paper.
+
+```{r adoption-chart}
+ad_levels <- ad_summary$label
+set.seed(1)
+ad_plot <- ad_papers |>
+  mutate(y = match(label, ad_levels) + runif(n(), -0.18, 0.18))
+p <- plot_ly(height = 120 + 42 * length(ad_levels))
+for (s in names(SETTING_COLOURS)) {
+  d <- filter(ad_plot, setting == s)
+  if (!nrow(d)) next
+  p <- add_trace(p, data = d, x = ~rate, y = ~y, type = "scatter", mode = "markers", name = s,
+                 text = ~hover, hoverinfo = "text",
+                 marker = list(color = SETTING_COLOURS[[s]], size = 9, opacity = 0.8,
+                               line = list(color = "#fff", width = 1.5)))
+}
+p |>
+  add_trace(data = ad_summary, x = ~median, y = ~match(label, ad_levels), type = "scatter",
+            mode = "markers", name = "Median across papers",
+            text = ~paste0("<b>", label, "</b><br>Median ", round(median), "% across ", papers,
+                           " papers<br>Middle half: ", round(q1), "% to ", round(q3), "%"),
+            hoverinfo = "text",
+            marker = list(color = "#222", size = 12, symbol = "diamond",
+                          line = list(color = "#fff", width = 1.5))) |>
+  layout(xaxis = list(title = "Households using the practice (%)", range = c(-2, 102),
+                      ticksuffix = "%", zeroline = FALSE),
+         yaxis = list(title = "", tickvals = seq_along(ad_levels), ticktext = ad_levels,
+                      range = c(0.4, length(ad_levels) + 0.6), showgrid = FALSE),
+         legend = list(orientation = "h", y = -0.15), margin = list(l = 10))
+```
+
+Average adoption per practice. **Median** and **mean** are across papers (each paper's own mean first); the last two columns give the median outside and within projects, with the number of papers in brackets.
+
+```{r adoption-table}
+by_setting <- ad_papers |>
+  group_by(label, setting) |>
+  summarise(v = paste0(round(median(rate)), "% (", n_distinct(record_id), ")"), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = setting, values_from = v)
+ad_summary |>
+  left_join(ad_papers |> mutate(iso3 = strsplit(coalesce(countries, ""), "[;,/] *")) |>
+              unnest(iso3) |> mutate(iso3 = trimws(iso3)) |> filter(nzchar(iso3)) |>
+              group_by(label) |> summarise(Countries = n_distinct(iso3)), by = "label") |>
+  left_join(by_setting, by = "label") |>
+  arrange(desc(papers)) |>
+  transmute(Practice = label, Papers = papers, Countries,
+            `Median (%)` = round(median), `Mean (%)` = round(mean),
+            `Middle half (%)` = paste0(round(q1), " to ", round(q3)),
+            `Outside projects` = coalesce(.data[["Outside projects"]], ""),
+            `Within a project` = coalesce(.data[["Within a project"]], "")) |>
+  knitr::kable(align = "lrrrrrrr")
+```
+
+## 7. Next steps
 
 1. **Extraction at scale.** Batch `r nrow(batches) + 1` next: the `r fmt(n_to_extract)` included records with a PDF still to read, 30 at a time, with the resolver settling open points by precedent.
 2. **For a person.** Review the auto settled blocks in the rules and `left_for_a_person.md` (cocoa certification, tied ridging and planting pits, olive and fruit orchards, possible fabrication).
