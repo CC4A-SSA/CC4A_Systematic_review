@@ -261,3 +261,11 @@ wb2022_left_out,record_id,"Our record ID, when the WB paper's DOI is in our incl
 wb2022_left_out,title,Paper title,Text
 wb2022_left_out,country,Country as WB wrote it,Country name
 wb2022_left_out,reason,Why the WB row is not in cost_return,not in Africa | no practice taken forward (how its WB columns mapped) | replaced by our extraction of <record_id>
+for_a_person,item_id,"One point the resolver agent left for a person, numbered within its batch","b011-01, b011-02 ..."
+for_a_person,batch,The batch whose resolver left the point,"batch_011, batch_012 ..."
+for_a_person,record_ids,The papers the point names,OpenAlex record ids separated by ';'
+for_a_person,issue,"The point, as written in extractions/fulltext/left_for_a_person.md (the batch's decisions.md has the full log)",free text
+for_a_person,decision,"For a person to fill: what was decided (keep, drop, change ...)","free text; empty = not decided yet"
+for_a_person,decided_by,For a person to fill: who decided,initials
+for_a_person,decided_on,For a person to fill: when,date (YYYY-MM-DD)
+for_a_person,note,For a person to fill: anything else,free text

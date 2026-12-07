@@ -485,6 +485,34 @@ mention them in the paper's `notes`.
 
 - *Shares that split a practice's users or disadopters between its variants*, summing to 100 (basins 96% / ripping 4% of disadoption cases; hand hoe / bullock / old ridges among minimum-tillage users), are not adoption or disadoption rates: not taken (W2804672913, W2893609950).
 
+**Settled at the check of batch 21 (auto, 07 Dec 2026; for Namita's review, see batch_021/decisions.md)**
+
+- *A predictor's significance when the paper states its own level* (a summary table marking effects "weakly positive, significant at 15 percent") is written at that level ("yes at 15%"), with the printed p-value, not at a cut-off the extractor chooses (W3124379158).
+
+**Settled at the check of batch 22 (auto, 07 Dec 2026; for Namita's review, see batch_022/decisions.md)**
+
+- *Summary-statistics means by adoption group*, printed with no test or stars, when the paper compares the groups through a treatment-effect model, are not taken as cost_return rows; the paper's comparison is the effect. Group means that the table itself tests against non-adopters are kept (W4392095700; compare W2803753054).
+- *Agroforestry that the paper explains only as live hedges around the plots and trees kept for their leaves or fruit* is not `trees_in_farmlands`: `exclude`, `no_defined_practice`. Undefined agroforestry stays `trees_in_farmlands` only when the paper gives no description (W4406043850).
+- *A variety that the paper names as part of the practice package* (a section titled "improved variety and manure (SRIA)", and seed priced higher in the practice budget) is marked in `improved_varieties`, even when the budget does not name the variety. The basis goes in `note` (W2624800987).
+
+**Settled at the check of batch 23 (auto, 07 Dec 2026; for Namita's review, see batch_023/decisions.md)**
+
+- *Forage legumes sown and costed on the farm and fed to pigs as a supplement to a commercial diet* are `feed_mgmt` `supplementation`. The pig exclusion of batch 6 rests on a by-product diet, and the micro-livestock rule rests on the animal (W7111430927).
+- *A certification premium printed as its own benefit line* is `Other (named)`, not `Gross Return`: it is a revenue component, not the revenue of a product (W4390401153).
+- *A single cost line that is not an input* (membership fees, loan interest) also follows the batch 5 single-line rule: `Variable Cost`, with `other_costs` naming the line, not `Fixed Cost` (W7106320034).
+
+**Settled at the check of batch 24 (auto, 07 Dec 2026; for Namita's review, see batch_024/decisions.md)**
+
+- *A CA adopter defined as anyone using at least one of the three CA principles*, when the paper's own table shows rotation alone (not a vocabulary practice) to be a large share, is an umbrella: the adopter rates and their drivers are not taken. Shares of the combinations that include minimum soil disturbance are kept (W4406966892).
+- *A co-adoption share of a vocabulary practice paired with a non-vocabulary practice* (manure with tree intercropping) is not taken when the practice's own rate is printed (W7153184513).
+
+**Settled at the check of batch 25 (auto, 07 Dec 2026; for Namita's review, see batch_025/decisions.md)**
+
+- *Stubble tillage* (stubble kept on the surface and mixed in by rough tillage after harvest), which the paper calls conservation or reduced tillage, is `ca_bundle` `min_till_residue`, not residue incorporation (W2111869248).
+- *An agroforestry adoption share whose parts are vocabulary practices* (agrosilvicultural and silvopastoral systems, with a small non-vocabulary remainder) is kept as `trees_in_farmlands`, the split in `note`; the batch 24 umbrella rule applies only when a non-vocabulary part is large (W3113007521).
+- *A share of farmers who cut trees from their cocoa farms*, printed also as an intention and with mixed reasons (timber, competition), is not disadoption of shade: not taken (W4390233068).
+- *Mean household land under parkland* (cropland with scattered trees) is kept as `area_ha` `ha_per_farm`, as mean CA area is (W4415163027).
+
 ### adoption
 
 One row per adoption figure or adoption driver.

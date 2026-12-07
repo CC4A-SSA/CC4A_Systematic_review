@@ -248,6 +248,8 @@ def numbers_in(text: str, readings: bool = False) -> set[float]:
     value cleaned by the rules ("2.788" meaning 2788, "1,5" meaning 1.5)
     still matches the quote it came from."""
     out = set()
+    # Swiss-style thousands, printed with an apostrophe ("17’236").
+    text = re.sub(r"(?<=\d)['’](?=\d{3}(?!\d))", "", text)
     if readings:
         for m in re.findall(r"-?\d+(?:[.,]\d+)+", unicodedata.normalize("NFKC", text)):
             for raw in (re.sub(r"[.,]", "", m), m.replace(",", ".")):
