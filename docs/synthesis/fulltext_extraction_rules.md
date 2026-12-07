@@ -522,6 +522,11 @@ mention them in the paper's `notes`.
 - *A subsample of a national survey (LSMS-ISA) limited to regions the authors chose on purpose*, with households random inside them, is `local`, `sampling_area` the printed regions. `national` stays for draws across the whole country (W7127917508).
 - *A table of main feed sources beside a table of the farmer's own feed-improvement practices*, for the same farmers and feeds: only the practice table is taken, as the household's own practice column (batch 18) (W4230329786).
 
+**Settled at the check of batch 28 (auto, 07 Dec 2026; for Namita's review, see batch_028/decisions.md)**
+
+- *A "dominant system" share in a table of agroforestry farms* (agrosilviculture 77-100% of cocoa AFS orchards, the alternatives other agroforestry types) splits the practice's users between variants, as batch 20: not adoption (W7203948207).
+- *A driver that cannot vary in the sample* (Sex in an all-women sample, absent from the model) is kept as printed with a note, as part of the paper's integrity concern, not dropped (W7160592635).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
