@@ -542,6 +542,10 @@ mention them in the paper's `notes`.
 - *Thinning of regenerating stems inside FMNR* (one of the techniques that FMNR users report for managing the trees they keep) is part of the practice, not disadoption. The batch 4 thinning rule covers shade trees removed from a shaded perennial. Shares of users by management technique are not taken, as batch 20 (W7107951677).
 - *A survey sample that mixes project areas with non-project control areas*, with figures not split, keeps `context` `within_project`, and a note on every row says that the sample is mixed and must not be read as project-only (W4328089087, W4412646907).
 
+**Settled at the check of batch 32 (auto, 07 Dec 2026; for Namita's review, see batch_032/decisions.md)**
+
+- *Cover crops that the paper describes as harvested crops* (the farmers list "they are vegetables" as a benefit, or the paper gives pumpkins intercropped with maize as the example) are a harvested intercrop, not `cover_crops`: the rows are not taken. As with undefined agroforestry (batch 22), undefined cover cropping stays `cover_crops` only when the paper describes it nowhere. Green manure rows are unaffected (W2405125897).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
