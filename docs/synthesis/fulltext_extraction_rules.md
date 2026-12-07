@@ -537,6 +537,11 @@ mention them in the paper's `notes`.
 - *"Conservation tillage" that the paper defines only as mulching* (crop residue, grass or manure as soil cover, with no reduction of tillage described, even when the stated aim is to minimise soil disturbance) is not `ca_bundle`: the rows are not taken, as mulch alone (batch 25). A tillage the paper describes (stubble tilled in, batch 25) stays `min_till_residue` (W7117784435).
 - *Programme farms that the paper says discontinued the practice during a study* (and were replaced) are kept as a `disadoption` count, never a share, with a note that it may be study attrition (W4296123576).
 
+**Settled at the check of batch 31 (auto, 07 Dec 2026; for Namita's review, see batch_031/decisions.md)**
+
+- *Thinning of regenerating stems inside FMNR* (one of the techniques that FMNR users report for managing the trees they keep) is part of the practice, not disadoption. The batch 4 thinning rule covers shade trees removed from a shaded perennial. Shares of users by management technique are not taken, as batch 20 (W7107951677).
+- *A survey sample that mixes project areas with non-project control areas*, with figures not split, keeps `context` `within_project`, and a note on every row says that the sample is mixed and must not be read as project-only (W4328089087, W4412646907).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
