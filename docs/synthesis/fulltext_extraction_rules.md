@@ -513,6 +513,15 @@ mention them in the paper's `notes`.
 - *A share of farmers who cut trees from their cocoa farms*, printed also as an intention and with mixed reasons (timber, competition), is not disadoption of shade: not taken (W4390233068).
 - *Mean household land under parkland* (cropland with scattered trees) is kept as `area_ha` `ha_per_farm`, as mean CA area is (W4415163027).
 
+**Settled at the check of batch 26 (auto, 07 Dec 2026; for Namita's review, see batch_026/decisions.md)**
+
+- *A multinomial choice among CA principles with minimum soil disturbance as the reference category* (soil cover, or rotation/intercropping, against minimum tillage alone, among CA farmers) is kept as drivers of one practice against another, as batch 9. The note says that the sign is for the alternative over min_till (W4284710482).
+
+**Settled at the check of batch 27 (auto, 07 Dec 2026; for Namita's review, see batch_027/decisions.md)**
+
+- *A subsample of a national survey (LSMS-ISA) limited to regions the authors chose on purpose*, with households random inside them, is `local`, `sampling_area` the printed regions. `national` stays for draws across the whole country (W7127917508).
+- *A table of main feed sources beside a table of the farmer's own feed-improvement practices*, for the same farmers and feeds: only the practice table is taken, as the household's own practice column (batch 18) (W4230329786).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
