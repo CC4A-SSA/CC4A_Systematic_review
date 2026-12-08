@@ -559,6 +559,12 @@ mention them in the paper's `notes`.
 - *Adoption shares within groups of households in a descriptive table* (by region, by sex of head) are kept as rates, all groups alike. Shares within groups defined by another practice or a driver (herbicide users, earlier practice experience) are cross-tabs of a driver: not taken. A count of farmers who practised the practice before the project is kept as a `pre_project_baseline` count (W2108584967).
 - *Shares of all sampled households whose "major" or main practice is each of several different practices* (minimum tillage 29%, alley cropping 11%, summing to well under 100) are kept as rates, as a lower bound of use, as main-practice shares were in batches 14, 29 and 30. Batch 20 covers only a split of one practice's users between its variants (W4362714590).
 
+**Settled at the check of batch 36 (auto, 08 Dec 2026; for Namita's review, see batch_036/decisions.md)**
+
+- *Communal enclosures of natural vegetation that are cut and carried all year* (bottomland enclosures; exclusion areas regrown after weed clearance), never grazed and with no forage planted, are neither `rotational_grazing` `deferred` nor `feed_mgmt`: not taken. An enclosure planted with improved forage and cut and carried is `feed_mgmt` `planted_forage` (W2116103432).
+- *Survey-round (year) dummies in an adoption model* are kept as printed, as in batch 21, with a note that they are time fixed effects and not household drivers (W2158402964).
+- *A minimum-tillage category that the paper defines as including Zai or planting basins*, with plots not split by technique, gets `water_harvesting` `yes` as batch 16 does, with a note that the bundle covers only some plots (W4390099880).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
