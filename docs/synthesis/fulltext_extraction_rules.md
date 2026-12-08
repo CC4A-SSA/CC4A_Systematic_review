@@ -579,6 +579,10 @@ mention them in the paper's `notes`.
 - *Rainfed lowland direct seeding* against transplanting is kept as `dsr`, with a note on every row not to pool it with irrigated DSR without a check. The vocabulary excludes rainfed rice only from `awd` (W7204741874).
 - *A deliberate-planting share among farmers who all hold farm trees* (planted 84%, retained only 16%, none 0%) is kept as the paper's adoption figure, with a note that it is not the share holding `trees_in_farmlands`; its drivers are planting against retention (batch 9). The batch 20 split rule applies when the base is the practice's users, not all sampled farmers (W4405827831).
 
+**Settled at the check of batch 40 (auto, 08 Dec 2026; for Namita's review, see batch_040/decisions.md)**
+
+- *A CA adopter defined as anyone practising any one of several components, where a non-vocabulary component alone counts* (reduced tillage, mulching, residue retention or rotation "in isolation or in combinations"), is an umbrella even when the paper prints no split: the rates and drivers are not taken, as batch 24. A paper whose only other practice is out of scope is `exclude`, `practice_out_of_scope` (W2963729074).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
