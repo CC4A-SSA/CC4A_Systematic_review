@@ -554,6 +554,11 @@ mention them in the paper's `notes`.
 
 - *Areas printed in acres* (FMNR acreage, planted-pasture acres) are kept as printed, `unit` `acres` or `acres_per_farm`, `measure` `area_ha`, never converted, with a note not to pool them with hectare rows until the unit list has acre values (W4406372983, W3096461872).
 
+**Settled at the check of batch 35 (auto, 08 Dec 2026; for Namita's review, see batch_035/decisions.md)**
+
+- *Adoption shares within groups of households in a descriptive table* (by region, by sex of head) are kept as rates, all groups alike. Shares within groups defined by another practice or a driver (herbicide users, earlier practice experience) are cross-tabs of a driver: not taken. A count of farmers who practised the practice before the project is kept as a `pre_project_baseline` count (W2108584967).
+- *Shares of all sampled households whose "major" or main practice is each of several different practices* (minimum tillage 29%, alley cropping 11%, summing to well under 100) are kept as rates, as a lower bound of use, as main-practice shares were in batches 14, 29 and 30. Batch 20 covers only a split of one practice's users between its variants (W4362714590).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
