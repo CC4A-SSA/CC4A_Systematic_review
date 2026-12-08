@@ -569,6 +569,10 @@ mention them in the paper's `notes`.
 
 - *Indigenous trees that farmers deliberately retain or integrate in their own grazed pastures* (sedentary dairy farms, trees kept to improve the pasture, some species planted) are `silvopasture`, as planted trees on rangeland are in batch 30. The vocabulary's excluded "unmanaged natural tree cover" is open rangeland where no one manages the trees (W4286274596).
 
+**Settled at the check of batch 38 (auto, 08 Dec 2026; for Namita's review, see batch_038/decisions.md)**
+
+- *A zero use figure of a vocabulary practice, printed in the same use column as the practice rows taken* (biochar used by 0 of 24 farmers, 0%), is kept as a rate, as a printed value. The note says when no farmer knew the practice either (W4405535746).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
