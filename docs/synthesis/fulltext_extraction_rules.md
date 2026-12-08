@@ -565,6 +565,10 @@ mention them in the paper's `notes`.
 - *Survey-round (year) dummies in an adoption model* are kept as printed, as in batch 21, with a note that they are time fixed effects and not household drivers (W2158402964).
 - *A minimum-tillage category that the paper defines as including Zai or planting basins*, with plots not split by technique, gets `water_harvesting` `yes` as batch 16 does, with a note that the bundle covers only some plots (W4390099880).
 
+**Settled at the check of batch 37 (auto, 08 Dec 2026; for Namita's review, see batch_037/decisions.md)**
+
+- *Indigenous trees that farmers deliberately retain or integrate in their own grazed pastures* (sedentary dairy farms, trees kept to improve the pasture, some species planted) are `silvopasture`, as planted trees on rangeland are in batch 30. The vocabulary's excluded "unmanaged natural tree cover" is open rangeland where no one manages the trees (W4286274596).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
