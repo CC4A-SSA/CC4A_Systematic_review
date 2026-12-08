@@ -573,6 +573,12 @@ mention them in the paper's `notes`.
 
 - *A zero use figure of a vocabulary practice, printed in the same use column as the practice rows taken* (biochar used by 0 of 24 farmers, 0%), is kept as a rate, as a printed value. The note says when no farmer knew the practice either (W4405535746).
 
+**Settled at the check of batch 39 (auto, 08 Dec 2026; for Namita's review, see batch_039/decisions.md)**
+
+- *Minimum tillage that a paper defines only by tillage frequency* ("tilling once a year or less, including no-tillage", against more than once a year), with no-till and once-a-year ploughing not split, is fewer ploughings of the whole field (batch 1): not `ca_bundle`; a paper whose only practice it is is `exclude`, `no_defined_practice` (W4386316622).
+- *Rainfed lowland direct seeding* against transplanting is kept as `dsr`, with a note on every row not to pool it with irrigated DSR without a check. The vocabulary excludes rainfed rice only from `awd` (W7204741874).
+- *A deliberate-planting share among farmers who all hold farm trees* (planted 84%, retained only 16%, none 0%) is kept as the paper's adoption figure, with a note that it is not the share holding `trees_in_farmlands`; its drivers are planting against retention (batch 9). The batch 20 split rule applies when the base is the practice's users, not all sampled farmers (W4405827831).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
