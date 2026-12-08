@@ -550,6 +550,10 @@ mention them in the paper's `notes`.
 
 - *A count printed in a table header that contradicts the paper's own methods and the table's own pooled means* (users 100 of 200, where the methods and the model use 120 and the pooled means are not the 50/50 average) is dropped, as figures that contradict the paper's tables are in batch 8; the drivers from the model are kept (W3004545078).
 
+**Settled at the check of batch 34 (auto, 08 Dec 2026; for Namita's review, see batch_034/decisions.md)**
+
+- *Areas printed in acres* (FMNR acreage, planted-pasture acres) are kept as printed, `unit` `acres` or `acres_per_farm`, `measure` `area_ha`, never converted, with a note not to pool them with hectare rows until the unit list has acre values (W4406372983, W3096461872).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
