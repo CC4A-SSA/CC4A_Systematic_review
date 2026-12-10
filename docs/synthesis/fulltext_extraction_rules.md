@@ -596,6 +596,11 @@ mention them in the paper's `notes`.
 - *The objective value of a whole-farm linear programme* (risk-free or risk programming, a 5 ha farm whose activities are all the practice), even when the paper calls it "the net present value of the farm profits", is `Other (named)`, not `Net Present Value`, so whole-farm optima are never pooled with per-ha NPVs of the practice (W251369013).
 - *A gap between a printed total and its parts that is within the rounding of a value printed to whole units* (NB 908.5 against GB 925.8 - TVC 17) is not `paper_inconsistent`; the rows of the table are treated alike, with the arithmetic in `note` (W2997147237).
 
+**Settled at the check of batch 44 (auto, 10 Dec 2026; for Namita's review, see batch_044/decisions.md)**
+
+- *Leaves of native browse trees collected from open grazing land or natural vegetation and fed as a supplement* (wild olive, red thorn), with nothing grown or planted on the farm, are not `feed_mgmt` `supplementation`: `exclude`, `no_defined_practice`, as natural vegetation cut and carried is not `feed_mgmt` (batch 36) (W2482989198).
+- *Outdoor lysimeters filled with field soil on a station farm* (2.0 x 1.0 x 1.6 m, costed per ha) are a field application, not pots: the pot rule (batch 7) is kept for containers and seed or nursery bags (W3212139098).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
