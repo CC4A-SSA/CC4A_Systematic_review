@@ -583,6 +583,10 @@ mention them in the paper's `notes`.
 
 - *A CA adopter defined as anyone practising any one of several components, where a non-vocabulary component alone counts* (reduced tillage, mulching, residue retention or rotation "in isolation or in combinations"), is an umbrella even when the paper prints no split: the rates and drivers are not taken, as batch 24. A paper whose only other practice is out of scope is `exclude`, `practice_out_of_scope` (W2963729074).
 
+**Settled at the check of batch 41 (auto, 10 Dec 2026; for Namita's review, see batch_041/decisions.md)**
+
+- *A text share of a group whose count the table prints* (a cluster's "7.5% (11)" beside the table's N = 11) is not taken as a second row; table comes before text. When the table itself prints the count and the share in one row, both are taken, also when a companion paper on the same survey already carries the count, with a do-not-pool note (W2105472558, W4388795988).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
