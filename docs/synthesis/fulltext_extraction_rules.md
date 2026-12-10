@@ -622,6 +622,10 @@ mention them in the paper's `notes`.
 - *A one-season sole herbaceous legume fallow (mucuna) whose residues are returned before the crop*, called an "improved fallow" by the paper, is `cover_crops` `green_manure_rotation`. The batch 4 `improved_fallow` rule covers trees budgeted as a fallow (W2164980058).
 - *A CA adopter defined as using at least two of minimum tillage, cover crops and rotation*, so that cover crops with rotation qualify without minimum soil disturbance, is an umbrella. The adopter rate and its model are not taken, and only combinations that include minimum soil disturbance would be kept, as in batch 24. The separate models for each practice are kept (W2999153528).
 
+**Settled at the check of batch 49 (auto, 10 Dec 2026; for Namita's review, see batch_049/decisions.md)**
+
+- *Counts from a programme's records for a community after the programme has left it* (Monde zeros for 2012-2013, after ACHM terminated its operations there in 2011) are kept `within_project`, as programme records are (batch 29). A note on each row says they are post-exit counts of sustained use, not to be pooled with in-programme counts without a check (W2124260693).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
