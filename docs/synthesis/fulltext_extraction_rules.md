@@ -611,6 +611,12 @@ mention them in the paper's `notes`.
 - *A data-collection period printed only as a start year and a length* ("began in 2021", "within the period of three years") is not turned into an end year: a value with no year of its own is left with `year` empty and the printed wording in `note`, not coded `2021..2023` (W4410903633).
 - *A table N that counts respondents to a follow-up question* (years of implementation), which does not match the printed shares, is not the adopter count: the batch 41 table-before-text rule does not apply and the text shares are kept (W4400120316).
 
+**Settled at the check of batch 47 (auto, 10 Dec 2026; for Namita's review, see batch_047/decisions.md)**
+
+- *A table column headed households whose printed counts and shares fit another base* (Malawi counts and shares that fit the 277 plots with a harvest, not the 201 households) is kept as printed, as households, with a note giving the other base and not to pool without a check; the measure is never recoded to a base the paper does not state (W2974037726).
+- *Background "adoption rates" in a study-area description with no source, base, year or adopter definition*, where the paper's own sample drawn from the same programmes' lists of adopters includes many farmers without the practice, are not taken: the programme's adopter is an umbrella (batch 40) and the figure is not shown to be the paper's own (batch 28) (W2974037726).
+- *A driver label with OCR errors in the text layer* ("Frequendy", "Tide deed") is written in `driver` as printed on the page image, while the quote keeps the text-layer spelling so the quote check finds it; the note gives both (W61759382).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
