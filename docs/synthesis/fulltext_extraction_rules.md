@@ -606,6 +606,11 @@ mention them in the paper's `notes`.
 - *A sample made up only of users of an umbrella CA* (every respondent "applies CA techniques", where mulching, residue re-use or manure alone counts), with a table splitting them between single techniques and "All", is not the batch 20 split of a practice's users. The shares and counts of the combinations that include minimum soil disturbance are kept, as batch 24, with a note on every row that the base is CA practitioners only, so the shares are not population rates (batch 39) (W4401369556).
 - *Two model columns that print the same coefficients and stars* (a pooled model with country dummies and the same model with country-level policy variables) are both kept as printed. Each twin row notes that the two are not independent estimates and must not be counted twice (W2660731079).
 
+**Settled at the check of batch 46 (auto, 10 Dec 2026; for Namita's review, see batch_046/decisions.md)**
+
+- *A data-collection period printed only as a start year and a length* ("began in 2021", "within the period of three years") is not turned into an end year: a value with no year of its own is left with `year` empty and the printed wording in `note`, not coded `2021..2023` (W4410903633).
+- *A table N that counts respondents to a follow-up question* (years of implementation), which does not match the printed shares, is not the adopter count: the batch 41 table-before-text rule does not apply and the text shares are kept (W4400120316).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
