@@ -383,16 +383,18 @@ def person_items():
     ("(nothing)", notes on tooling) are not points."""
     if not LEFT_FOR_A_PERSON.exists():
         return []
-    items, batch = [], None
+    items, batch, open_item = [], None, False
     for line in LEFT_FOR_A_PERSON.read_text(encoding="utf-8").splitlines():
         head = re.match(r"## Batch (\d+)", line)
+        # A point is a top-level "- " bullet or a numbered "1. " line.
+        point = re.match(r"(?:- |\d+\. )(.*)", line)
         if head:
-            batch = int(head.group(1))
-        elif (
-            batch is not None and line.startswith("- ") and not line[2:].startswith("(")
-        ):
-            items.append({"batch": batch_name(batch), "issue": line[2:].strip()})
-        elif batch is not None and re.match(r"\s+- ", line) and items:
+            batch, open_item = int(head.group(1)), False
+        elif batch is not None and point and not point.group(1).startswith("("):
+            items.append({"batch": batch_name(batch), "issue": point.group(1).strip()})
+            open_item = True
+        elif batch is not None and re.match(r"\s+(?:- |\d+\. )", line) and open_item:
+            # sub-bullets join their parent, never a point of an earlier batch
             items[-1]["issue"] += "\n" + line.strip()
     count: dict[str, int] = {}
     for it in items:
