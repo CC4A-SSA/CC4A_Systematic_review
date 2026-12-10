@@ -601,6 +601,11 @@ mention them in the paper's `notes`.
 - *Leaves of native browse trees collected from open grazing land or natural vegetation and fed as a supplement* (wild olive, red thorn), with nothing grown or planted on the farm, are not `feed_mgmt` `supplementation`: `exclude`, `no_defined_practice`, as natural vegetation cut and carried is not `feed_mgmt` (batch 36) (W2482989198).
 - *Outdoor lysimeters filled with field soil on a station farm* (2.0 x 1.0 x 1.6 m, costed per ha) are a field application, not pots: the pot rule (batch 7) is kept for containers and seed or nursery bags (W3212139098).
 
+**Settled at the check of batch 45 (auto, 10 Dec 2026; for Namita's review, see batch_045/decisions.md)**
+
+- *A sample made up only of users of an umbrella CA* (every respondent "applies CA techniques", where mulching, residue re-use or manure alone counts), with a table splitting them between single techniques and "All", is not the batch 20 split of a practice's users. The shares and counts of the combinations that include minimum soil disturbance are kept, as batch 24, with a note on every row that the base is CA practitioners only, so the shares are not population rates (batch 39) (W4401369556).
+- *Two model columns that print the same coefficients and stars* (a pooled model with country dummies and the same model with country-level policy variables) are both kept as printed. Each twin row notes that the two are not independent estimates and must not be counted twice (W2660731079).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
