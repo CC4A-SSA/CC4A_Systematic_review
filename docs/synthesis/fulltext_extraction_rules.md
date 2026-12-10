@@ -587,6 +587,10 @@ mention them in the paper's `notes`.
 
 - *A text share of a group whose count the table prints* (a cluster's "7.5% (11)" beside the table's N = 11) is not taken as a second row; table comes before text. When the table itself prints the count and the share in one row, both are taken, also when a companion paper on the same survey already carries the count, with a do-not-pool note (W2105472558, W4388795988).
 
+**Settled at the check of batch 42 (auto, 10 Dec 2026; for Namita's review, see batch_042/decisions.md)**
+
+- *A sentence or table that exists only as an image in a scanned PDF with no text layer* is `table_image` (flag `table_image`) on every row, including values printed in running text. Its quotes are transcriptions that the checker cannot find, so the paper's rows count only after OCR or a person's acceptance of the by-eye reading (W1790400493).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
