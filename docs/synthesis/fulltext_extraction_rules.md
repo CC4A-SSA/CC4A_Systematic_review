@@ -630,6 +630,10 @@ mention them in the paper's `notes`.
 
 - *A bivariate test of an adoption association* (Fisher's exact p-values, a one-way ANOVA F of a driver across adoption groups, or its Bonferroni post-hoc mean differences) is not a driver estimate. It is not taken, as chi-square tests are not (batches 18 and 30) (W7165125346, W2928644703).
 
+**Settled at the check of batch 51 (auto, 10 Dec 2026; for Namita's review, see batch_051/decisions.md)**
+
+- *A tree-crop "mixed intercropping" that the paper says is mainly cocoa with fruit trees (coconut, mango) and food crops* is `shaded_perennials` cocoa, as the macadamia-coffee intercrop (batch 8); its multinomial drivers against home garden are kept as one practice against another, with a note not to pool with shaded-cocoa adoption without a check (W4287308112).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
