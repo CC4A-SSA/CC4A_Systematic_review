@@ -626,6 +626,10 @@ mention them in the paper's `notes`.
 
 - *Counts from a programme's records for a community after the programme has left it* (Monde zeros for 2012-2013, after ACHM terminated its operations there in 2011) are kept `within_project`, as programme records are (batch 29). A note on each row says they are post-exit counts of sustained use, not to be pooled with in-programme counts without a check (W2124260693).
 
+**Settled at the check of batch 50 (auto, 10 Dec 2026; for Namita's review, see batch_050/decisions.md)**
+
+- *A bivariate test of an adoption association* (Fisher's exact p-values, a one-way ANOVA F of a driver across adoption groups, or its Bonferroni post-hoc mean differences) is not a driver estimate. It is not taken, as chi-square tests are not (batches 18 and 30) (W7165125346, W2928644703).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
