@@ -617,6 +617,11 @@ mention them in the paper's `notes`.
 - *Background "adoption rates" in a study-area description with no source, base, year or adopter definition*, where the paper's own sample drawn from the same programmes' lists of adopters includes many farmers without the practice, are not taken: the programme's adopter is an umbrella (batch 40) and the figure is not shown to be the paper's own (batch 28) (W2974037726).
 - *A driver label with OCR errors in the text layer* ("Frequendy", "Tide deed") is written in `driver` as printed on the page image, while the quote keeps the text-layer spelling so the quote check finds it; the note gives both (W61759382).
 
+**Settled at the check of batch 48 (auto, 10 Dec 2026; for Namita's review, see batch_048/decisions.md)**
+
+- *A one-season sole herbaceous legume fallow (mucuna) whose residues are returned before the crop*, called an "improved fallow" by the paper, is `cover_crops` `green_manure_rotation`. The batch 4 `improved_fallow` rule covers trees budgeted as a fallow (W2164980058).
+- *A CA adopter defined as using at least two of minimum tillage, cover crops and rotation*, so that cover crops with rotation qualify without minimum soil disturbance, is an umbrella. The adopter rate and its model are not taken, and only combinations that include minimum soil disturbance would be kept, as in batch 24. The separate models for each practice are kept (W2999153528).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
