@@ -591,6 +591,11 @@ mention them in the paper's `notes`.
 
 - *A sentence or table that exists only as an image in a scanned PDF with no text layer* is `table_image` (flag `table_image`) on every row, including values printed in running text. Its quotes are transcriptions that the checker cannot find, so the paper's rows count only after OCR or a person's acceptance of the by-eye reading (W1790400493).
 
+**Settled at the check of batch 43 (auto, 10 Dec 2026; for Namita's review, see batch_043/decisions.md)**
+
+- *The objective value of a whole-farm linear programme* (risk-free or risk programming, a 5 ha farm whose activities are all the practice), even when the paper calls it "the net present value of the farm profits", is `Other (named)`, not `Net Present Value`, so whole-farm optima are never pooled with per-ha NPVs of the practice (W251369013).
+- *A gap between a printed total and its parts that is within the rounding of a value printed to whole units* (NB 908.5 against GB 925.8 - TVC 17) is not `paper_inconsistent`; the rows of the table are treated alike, with the arithmetic in `note` (W2997147237).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
