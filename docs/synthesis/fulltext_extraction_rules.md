@@ -665,6 +665,10 @@ mention them in the paper's `notes`.
 - *Family labour valued at the hired rate for the major operations, with only family weeding labour unvalued* (a farmers' scenario set beside a fully costed one), is `labour_valued` `no`, with the valued operations in `note`. The rules have no partial value, and `yes` is kept for full valuation (W2267834296).
 - *Subgroup or stratum means whose group size is not printed* take an empty `replicates`, not the survey total. A stratum defined on a measured subsample takes that subsample's printed n (53 measured farmlands), with a note (W4390227361).
 
+**Settled at the check of batch 59 (auto, 11 Dec 2026; for Namita's review, see batch_059/decisions.md)**
+
+- *A k-means or latent-class practice cluster* is kept as a bundle against the paper's reference cluster only when the paper names the cluster by the vocabulary practice and none of its printed counts shows many members without the practice. When the paper's own counts show that the cluster holds more households than all users of the practice in the sample, or the practice is only at average use in the cluster, the cluster is an umbrella, as in batches 24 and 40: its rows are not taken (W3167869633; kept: W4413287437).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
