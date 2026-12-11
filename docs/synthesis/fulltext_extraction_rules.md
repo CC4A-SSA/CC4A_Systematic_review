@@ -653,6 +653,13 @@ mention them in the paper's `notes`.
 - *A share of village cropland in mapped density classes of a practice* (Dense and Medium FMNR from the author's own land-cover mapping) is kept as `share_area`, each class its own row, with notes not to sum classes or pool with household shares; a class that joins low use with none is not taken. The batch 29 share-of-land rule covers it (W3081237070).
 - *Wards or villages chosen because they hosted a programme's demonstrations, where the paper says farmers there were supported to implement the practice* are `within_project` with a mixed-sample note, as batch 41; areas where a practice is only promoted, or where it predates the promoters, stay `non_project`, as batch 13 (W2727743593, W3081237070).
 
+**Settled at the check of batch 57 (auto, 11 Dec 2026; for Namita's review, see batch_057/decisions.md)**
+
+- *Poultry manure fed to dairy cattle as a protein supplement*, not said to be bought, is `feed_mgmt` `supplementation`, as the Atella and brewer's spent grain by-products (batches 9 and 10); the batch 44 exclusion stays for browse collected from natural vegetation (W2142832762).
+- *Earth bunds* are a water-retention structure, coded `water_harvesting` (out of scope), as tied ridges (batch 13); a paper whose other measures are mulch or pooled conservation is `exclude`, `practice_out_of_scope` (W2148835344).
+- *The year at which a modelled cumulative NPV turns positive*, printed in the text for each scenario, is a `Payback Period` (discounted), with a note when the paper does not use the term (W4286354863).
+- *Coordinates printed for "the area around" a village that is itself the row's site string* are kept as a point; the location-pass rule on study-area coordinates covers only sites inside a larger printed area (W2038580029).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
