@@ -644,6 +644,10 @@ mention them in the paper's `notes`.
 
 - *An undefined "agrisilviculture" row in a multiple-response table of agroforestry systems*, listed beside the separate practices it may overlap (alley cropping, multipurpose trees, taungya, home gardens), is kept as `trees_in_farmlands`, as undefined agroforestry (batch 22). Each row notes that it must not be pooled or summed with the other rows. The batch 24/40 umbrella rules apply only when the paper states an adopter definition in which a non-vocabulary part alone counts (W7203723691).
 
+**Settled at the check of batch 55 (auto, 11 Dec 2026; for Namita's review, see batch_055/decisions.md)**
+
+- *FMNR that a survey defines as protecting trees in agricultural landscapes with grazing restricted*, even when the thesis stresses fodder and forestry products and the land is grazed, is `trees_in_farmlands` (the vocabulary synonym), with a note not to pool it with crop parkland without a check. The batch 37 `silvopasture` rule is kept for trees retained in the farmer's own grazed dairy pasture (W7214133001).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
