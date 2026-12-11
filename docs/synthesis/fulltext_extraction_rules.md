@@ -634,6 +634,12 @@ mention them in the paper's `notes`.
 
 - *A tree-crop "mixed intercropping" that the paper says is mainly cocoa with fruit trees (coconut, mango) and food crops* is `shaded_perennials` cocoa, as the macadamia-coffee intercrop (batch 8); its multinomial drivers against home garden are kept as one practice against another, with a note not to pool with shaded-cocoa adoption without a check (W4287308112).
 
+**Settled at the check of batch 53 (auto, 11 Dec 2026; for Namita's review, see batch_053/decisions.md)**
+
+- *A lone zero use share of a vocabulary practice* (green manure A = 0% in a list of organic practices), in a paper where no other row is taken and that practice is never studied as an intervention, does not keep the paper in. Batch 38 keeps a zero only beside practice rows that are taken (W7147092916).
+- *A random draw from a frame that holds only households already practising the practice* (5,500 agroforestry-practising households) is `not_representative`, as a sample of adopters only is. A random last stage does not make it `local` (W4400303324). Likewise, *households chosen on purpose as beneficiaries before a random draw among them* are `not_representative` (W4406369199, matching its companion W4406372983).
+- *A total cost that the paper describes only as "all expenses" from land acquisition to transport*, with nothing itemised, is `costs_unknown` Yes with the item columns empty. The named items go in `note`, and the outcome and `budget_type` `full` follow the paper's statement (W4414736843).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
