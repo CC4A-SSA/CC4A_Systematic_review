@@ -648,6 +648,11 @@ mention them in the paper's `notes`.
 
 - *FMNR that a survey defines as protecting trees in agricultural landscapes with grazing restricted*, even when the thesis stresses fodder and forestry products and the land is grazed, is `trees_in_farmlands` (the vocabulary synonym), with a note not to pool it with crop parkland without a check. The batch 37 `silvopasture` rule is kept for trees retained in the farmer's own grazed dairy pasture (W7214133001).
 
+**Settled at the check of batch 56 (auto, 11 Dec 2026; for Namita's review, see batch_056/decisions.md)**
+
+- *A share of village cropland in mapped density classes of a practice* (Dense and Medium FMNR from the author's own land-cover mapping) is kept as `share_area`, each class its own row, with notes not to sum classes or pool with household shares; a class that joins low use with none is not taken. The batch 29 share-of-land rule covers it (W3081237070).
+- *Wards or villages chosen because they hosted a programme's demonstrations, where the paper says farmers there were supported to implement the practice* are `within_project` with a mixed-sample note, as batch 41; areas where a practice is only promoted, or where it predates the promoters, stay `non_project`, as batch 13 (W2727743593, W3081237070).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
