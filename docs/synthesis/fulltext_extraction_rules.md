@@ -675,6 +675,10 @@ mention them in the paper's `notes`.
 - *Silvopoultry* (poultry ranging among trees) is not `silvopasture`, which the vocabulary defines for pasture with ruminants in mixed and dairy systems: `exclude`, `no_defined_practice` when no other practice is studied (W7201996893).
 - *A survey budget that values family labour at a shadow wage estimated from a production function* stays `survey_reported`, `labour_valued` `yes`; only an assumed output or input price makes it `modelled` (W2172121540).
 
+**Settled at the check of batch 61 (auto, 11 Dec 2026; for Namita's review, see batch_061/decisions.md)**
+
+- *Counts of respondent types in a purposive or quota sample whose groups the researchers fixed or chose for being at a stage of the practice* (equal quotas of 5 per self-identified group; a snowball subset of "evaluating farmers" that the paper says "are neither adopters nor non-adopters") are the sample's composition, not adoption: not taken, and a paper whose only rows they are is `exclude`, `no_outcome_data`. Batch 19 is kept for adopter and non-adopter counts drawn at random from an adoption-stratified roster (W2922256634, W3163668710).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
