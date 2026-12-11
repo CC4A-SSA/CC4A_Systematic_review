@@ -669,6 +669,12 @@ mention them in the paper's `notes`.
 
 - *A k-means or latent-class practice cluster* is kept as a bundle against the paper's reference cluster only when the paper names the cluster by the vocabulary practice and none of its printed counts shows many members without the practice. When the paper's own counts show that the cluster holds more households than all users of the practice in the sample, or the practice is only at average use in the cluster, the cluster is an umbrella, as in batches 24 and 40: its rows are not taken (W3167869633; kept: W4413287437).
 
+**Settled at the check of batch 60 (auto, 11 Dec 2026; for Namita's review, see batch_060/decisions.md)**
+
+- *A paper's own measured carbon stock valued at an assumed carbon price and set against a crop trade-off borrowed from another study*, with no with/without comparison of returns and nothing paid, is not the paper's own outcome data, as borrowed sequestration rates times an assumed price are not (batch 1): `exclude`, `no_outcome_data` (W2997601564, W4402750297).
+- *Silvopoultry* (poultry ranging among trees) is not `silvopasture`, which the vocabulary defines for pasture with ruminants in mixed and dairy systems: `exclude`, `no_defined_practice` when no other practice is studied (W7201996893).
+- *A survey budget that values family labour at a shadow wage estimated from a production function* stays `survey_reported`, `labour_valued` `yes`; only an assumed output or input price makes it `modelled` (W2172121540).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
