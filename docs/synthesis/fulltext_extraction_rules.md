@@ -640,6 +640,10 @@ mention them in the paper's `notes`.
 - *A random draw from a frame that holds only households already practising the practice* (5,500 agroforestry-practising households) is `not_representative`, as a sample of adopters only is. A random last stage does not make it `local` (W4400303324). Likewise, *households chosen on purpose as beneficiaries before a random draw among them* are `not_representative` (W4406369199, matching its companion W4406372983).
 - *A total cost that the paper describes only as "all expenses" from land acquisition to transport*, with nothing itemised, is `costs_unknown` Yes with the item columns empty. The named items go in `note`, and the outcome and `budget_type` `full` follow the paper's statement (W4414736843).
 
+**Settled at the check of batch 54 (auto, 11 Dec 2026; for Namita's review, see batch_054/decisions.md)**
+
+- *An undefined "agrisilviculture" row in a multiple-response table of agroforestry systems*, listed beside the separate practices it may overlap (alley cropping, multipurpose trees, taungya, home gardens), is kept as `trees_in_farmlands`, as undefined agroforestry (batch 22). Each row notes that it must not be pooled or summed with the other rows. The batch 24/40 umbrella rules apply only when the paper states an adopter definition in which a non-vocabulary part alone counts (W7203723691).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
