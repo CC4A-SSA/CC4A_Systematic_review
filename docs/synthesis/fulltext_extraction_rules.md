@@ -660,6 +660,11 @@ mention them in the paper's `notes`.
 - *The year at which a modelled cumulative NPV turns positive*, printed in the text for each scenario, is a `Payback Period` (discounted), with a note when the paper does not use the term (W4286354863).
 - *Coordinates printed for "the area around" a village that is itself the row's site string* are kept as a point; the location-pass rule on study-area coordinates covers only sites inside a larger printed area (W2038580029).
 
+**Settled at the check of batch 58 (auto, 11 Dec 2026; for Namita's review, see batch_058/decisions.md)**
+
+- *Family labour valued at the hired rate for the major operations, with only family weeding labour unvalued* (a farmers' scenario set beside a fully costed one), is `labour_valued` `no`, with the valued operations in `note`. The rules have no partial value, and `yes` is kept for full valuation (W2267834296).
+- *Subgroup or stratum means whose group size is not printed* take an empty `replicates`, not the survey total. A stratum defined on a measured subsample takes that subsample's printed n (53 measured farmlands), with a note (W4390227361).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
