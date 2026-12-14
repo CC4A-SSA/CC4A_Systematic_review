@@ -106,16 +106,47 @@ VOCAB = ROOT / "catalogues" / "vocab_practices.csv"
 
 BATCH_SIZE = 30
 SEED = 2026
-FOLDER_ORDER = ("Costs, returns and incentives", "Multiple outcomes", "Adoption",
-                "Carbon finance", "Outcome unclear")
-PAPER_COLUMNS = ("record_id", "outcome_folder", "practices", "publication_year", "doi",
-                 "title")
-STATUS_COLUMNS = ("record_id", "batch", "outcome_folder", "status", "assigned_on",
-                  "decision", "exclude_reason", "outcomes_found", "practices_confirmed",
-                  "n_cost_return", "n_adoption", "n_carbon", "needs_person", "qc_by",
-                  "qc_on", "zotero_synced")
-SCOPE_COLUMNS = ("record_id", "outcome_folder", "practices", "has_pdf", "excluded_on",
-                 "zotero_synced")
+FOLDER_ORDER = (
+    "Costs, returns and incentives",
+    "Multiple outcomes",
+    "Adoption",
+    "Carbon finance",
+    "Outcome unclear",
+)
+PAPER_COLUMNS = (
+    "record_id",
+    "outcome_folder",
+    "practices",
+    "publication_year",
+    "doi",
+    "title",
+)
+STATUS_COLUMNS = (
+    "record_id",
+    "batch",
+    "outcome_folder",
+    "status",
+    "assigned_on",
+    "decision",
+    "exclude_reason",
+    "outcomes_found",
+    "practices_confirmed",
+    "n_cost_return",
+    "n_adoption",
+    "n_carbon",
+    "needs_person",
+    "qc_by",
+    "qc_on",
+    "zotero_synced",
+)
+SCOPE_COLUMNS = (
+    "record_id",
+    "outcome_folder",
+    "practices",
+    "has_pdf",
+    "excluded_on",
+    "zotero_synced",
+)
 NOT_A_PRACTICE = {"none", "other", ""}
 # The first column of every merged sheet: where the row comes from.
 CC4A_SOURCE = "CC4A 2026"
@@ -125,8 +156,16 @@ README_DICT = ROOT / "catalogues" / "merge_readme.csv"
 DATA_SHEETS = ("papers", "cost_return", "adoption", "carbon", "qc")
 # What the resolver agent could not settle, batch by batch (merge: for_a_person).
 LEFT_FOR_A_PERSON = DIR / "left_for_a_person.md"
-PERSON_COLUMNS = ("item_id", "batch", "record_ids", "issue", "decision", "decided_by",
-                  "decided_on", "note")
+PERSON_COLUMNS = (
+    "item_id",
+    "batch",
+    "record_ids",
+    "issue",
+    "decision",
+    "decided_by",
+    "decided_on",
+    "note",
+)
 # Filled in by a person in the merged workbook; carried over to the next merge.
 PERSON_DECISION = ("decision", "decided_by", "decided_on", "note")
 
@@ -153,14 +192,21 @@ def batch_name(n):
 def cmd_new(args):
     problems = check_register()
     if problems:
-        sys.exit("Practice codes out of step with the register "
-                 "(py/check_register.py):\n  " + "\n  ".join(problems))
+        sys.exit(
+            "Practice codes out of step with the register "
+            "(py/check_register.py):\n  " + "\n  ".join(problems)
+        )
     status = read_csv(STATUS)
-    taken = {r["record_id"] for r in status} | {r["record_id"] for r in read_csv(SCOPE_EXCLUDED)}
+    taken = {r["record_id"] for r in status} | {
+        r["record_id"] for r in read_csv(SCOPE_EXCLUDED)
+    }
     pilot = {r["record_id"] for r in read_csv(PILOT)}
     with_pdf = {r["record_id"] for r in read_csv(FETCH_INDEX) if r["status"] == "ok"}
-    records = [r for r in read_csv(INCLUDED)
-               if r["record_id"] in with_pdf and r["record_id"] not in taken]
+    records = [
+        r
+        for r in read_csv(INCLUDED)
+        if r["record_id"] in with_pdf and r["record_id"] not in taken
+    ]
     if args.pilot:
         chosen = [r for r in records if r["record_id"] in pilot]
     else:
@@ -168,11 +214,13 @@ def cmd_new(args):
         rng = random.Random(SEED)
         chosen = []
         for folder in FOLDER_ORDER:
-            group = sorted((r for r in records if r["outcome_folder"] == folder),
-                           key=lambda r: r["record_id"])
+            group = sorted(
+                (r for r in records if r["outcome_folder"] == folder),
+                key=lambda r: r["record_id"],
+            )
             rng.shuffle(group)
             chosen += group
-        chosen = chosen[:args.size]
+        chosen = chosen[: args.size]
     if not chosen:
         sys.exit("No papers left to assign.")
 
@@ -180,8 +228,16 @@ def cmd_new(args):
     out = DIR / batch_name(n)
     write_csv(out / "papers.csv", chosen, PAPER_COLUMNS)
     today = date.today().isoformat()
-    status += [{"record_id": r["record_id"], "batch": n, "outcome_folder": r["outcome_folder"],
-                "status": "assigned", "assigned_on": today} for r in chosen]
+    status += [
+        {
+            "record_id": r["record_id"],
+            "batch": n,
+            "outcome_folder": r["outcome_folder"],
+            "status": "assigned",
+            "assigned_on": today,
+        }
+        for r in chosen
+    ]
     write_csv(STATUS, status, STATUS_COLUMNS)
     left = len(records) - len(chosen) if not args.pilot else None
     print(f"{batch_name(n)}: {len(chosen)} papers -> {out / 'papers.csv'}")
@@ -206,16 +262,20 @@ def cmd_update(args):
         before = (r.get("decision") or "", r.get("exclude_reason") or "")
         if ex.get("decision") == "include" and paper_out_of_scope(ex, in_scope):
             ex["decision"], ex["exclude_reason"] = "exclude", "practice_out_of_scope"
-        r.update({
-            "status": r["status"] if r["status"] == "qc_done" else "extracted",
-            "decision": ex.get("decision") or "",
-            "exclude_reason": ex.get("exclude_reason") or "",
-            "outcomes_found": "; ".join(ex.get("outcomes_found") or []),
-            "practices_confirmed": "; ".join(ex.get("practices_confirmed") or []),
-            # Rows a person dropped at the check are not counted.
-            **{f"n_{t}": sum(not row.get("dropped") for row in ex.get(t) or [])
-               for t in ("cost_return", "adoption", "carbon")},
-        })
+        r.update(
+            {
+                "status": r["status"] if r["status"] == "qc_done" else "extracted",
+                "decision": ex.get("decision") or "",
+                "exclude_reason": ex.get("exclude_reason") or "",
+                "outcomes_found": "; ".join(ex.get("outcomes_found") or []),
+                "practices_confirmed": "; ".join(ex.get("practices_confirmed") or []),
+                # Rows a person dropped at the check are not counted.
+                **{
+                    f"n_{t}": sum(not row.get("dropped") for row in ex.get(t) or [])
+                    for t in ("cost_return", "adoption", "carbon")
+                },
+            }
+        )
         if before != (r["decision"], r["exclude_reason"]) and before[0]:
             r["zotero_synced"] = ""
         done += 1
@@ -248,11 +308,16 @@ def cmd_scope(args):
         if r["record_id"] in in_batch or not tags or tags & in_scope:
             continue
         old = before.get(r["record_id"], {})
-        out.append({"record_id": r["record_id"], "outcome_folder": r["outcome_folder"],
-                    "practices": r["practices"],
-                    "has_pdf": "yes" if r["record_id"] in with_pdf else "no",
-                    "excluded_on": old.get("excluded_on") or today,
-                    "zotero_synced": old.get("zotero_synced", "")})
+        out.append(
+            {
+                "record_id": r["record_id"],
+                "outcome_folder": r["outcome_folder"],
+                "practices": r["practices"],
+                "has_pdf": "yes" if r["record_id"] in with_pdf else "no",
+                "excluded_on": old.get("excluded_on") or today,
+                "zotero_synced": old.get("zotero_synced", ""),
+            }
+        )
     back = sorted(set(before) - {r["record_id"] for r in out})
     write_csv(SCOPE_EXCLUDED, out, SCOPE_COLUMNS)
     n_pdf = sum(r["has_pdf"] == "yes" for r in out)
@@ -263,8 +328,9 @@ def cmd_scope(args):
 
 def cmd_merge(args):
     status = read_csv(STATUS)
-    batches = sorted({int(r["batch"]) for r in status
-                      if args.all or r["status"] == "qc_done"})
+    batches = sorted(
+        {int(r["batch"]) for r in status if args.all or r["status"] == "qc_done"}
+    )
     # Sheet -> (columns in first-seen order, rows as dicts). The data sheets
     # must have the same columns in every batch; the check sheets (to_check,
     # problems, dropped) carry only the columns their rows use, so they are
@@ -283,9 +349,14 @@ def cmd_merge(args):
             header = ["source", "batch", *rows[0]]
             cols, data = sheets.setdefault(ws.title, (header, []))
             if ws.title in DATA_SHEETS and header != cols:
-                sys.exit(f"{path.name} sheet {ws.title}: columns differ from earlier batches")
+                sys.exit(
+                    f"{path.name} sheet {ws.title}: columns differ from earlier batches"
+                )
             cols += [c for c in header if c not in cols]
-            data += [dict(zip(header, (CC4A_SOURCE, batch_name(n), *row))) for row in rows[1:]]
+            data += [
+                dict(zip(header, (CC4A_SOURCE, batch_name(n), *row)))
+                for row in rows[1:]
+            ]
     merged = openpyxl.Workbook()
     merged.remove(merged.active)
     for title, (cols, data) in sheets.items():
@@ -312,16 +383,18 @@ def person_items():
     ("(nothing)", notes on tooling) are not points."""
     if not LEFT_FOR_A_PERSON.exists():
         return []
-    items, batch = [], None
+    items, batch, open_item = [], None, False
     for line in LEFT_FOR_A_PERSON.read_text(encoding="utf-8").splitlines():
         head = re.match(r"## Batch (\d+)", line)
+        # A point is a top-level "- " bullet or a numbered "1. " line.
+        point = re.match(r"(?:- |\d+\. )(.*)", line)
         if head:
-            batch = int(head.group(1))
-        elif (
-            batch is not None and line.startswith("- ") and not line[2:].startswith("(")
-        ):
-            items.append({"batch": batch_name(batch), "issue": line[2:].strip()})
-        elif batch is not None and re.match(r"\s+- ", line) and items:
+            batch, open_item = int(head.group(1)), False
+        elif batch is not None and point and not point.group(1).startswith("("):
+            items.append({"batch": batch_name(batch), "issue": point.group(1).strip()})
+            open_item = True
+        elif batch is not None and re.match(r"\s+(?:- |\d+\. )", line) and open_item:
+            # sub-bullets join their parent, never a point of an earlier batch
             items[-1]["issue"] += "\n" + line.strip()
     count: dict[str, int] = {}
     for it in items:
@@ -342,15 +415,23 @@ def add_for_a_person(merged, target):
         (target.parent).glob("merge_*.xlsx"), key=lambda p: p.stat().st_mtime
     )
     kept: dict[str, dict] = {}
-    for path in earlier[-1:]:
-        wb = openpyxl.load_workbook(path, read_only=True)
-        if "for_a_person" in wb.sheetnames:
+    # Newest merge that has the tab: an old merge opened in Excel is newest by
+    # time but has no for_a_person tab, and Excel may hold it locked.
+    for path in reversed(earlier):
+        try:
+            wb = openpyxl.load_workbook(path, read_only=True)
+        except PermissionError:
+            continue
+        found = "for_a_person" in wb.sheetnames
+        if found:
             rows = list(wb["for_a_person"].iter_rows(values_only=True))
             for row in rows[1:]:
                 r = dict(zip(rows[0], row))
                 if any(r.get(c) for c in PERSON_DECISION):
                     kept[r["issue"]] = r
         wb.close()
+        if found:
+            break
     at = (
         merged.sheetnames.index("qc") + 1
         if "qc" in merged.sheetnames
@@ -384,8 +465,11 @@ def add_readme(merged, name, batches, with_wb):
     intro = [
         f"{name}: the CC4A cost, adoption and carbon data, built {date.today().isoformat()} "
         "by py/batch.py merge.",
-        "Batches in it: " + ", ".join(batch_name(n) for n in batches)
-        + (" and the 2022 World Bank cost rows (cost_return only)." if with_wb else "."),
+        "Batches in it: "
+        + ", ".join(batch_name(n) for n in batches)
+        + (
+            " and the 2022 World Bank cost rows (cost_return only)." if with_wb else "."
+        ),
         "Column source says where each row comes from: CC4A 2026 (our extraction, with the "
         "paper's page and quote) or WB 2022 (the 2022 World Bank extraction: no quote or page; "
         "replaced by our rows once a batch extracts that paper).",
@@ -399,8 +483,14 @@ def add_readme(merged, name, batches, with_wb):
     for title in merged.sheetnames[1:]:
         sheet = merged[title]
         cols = [c.value for c in sheet[1]]
-        values = {c: [r[i] for r in sheet.iter_rows(min_row=2, values_only=True)
-                      if r[i] not in (None, "")] for i, c in enumerate(cols)}
+        values = {
+            c: [
+                r[i]
+                for r in sheet.iter_rows(min_row=2, values_only=True)
+                if r[i] not in (None, "")
+            ]
+            for i, c in enumerate(cols)
+        }
         ws.append([])
         ws.append([f"Tab {title}: {sheet.max_row - 1} rows"])
         ws.cell(ws.max_row, 1).font = bold
@@ -421,7 +511,8 @@ def add_readme(merged, name, batches, with_wb):
             seen = values.get(col, [])
             distinct = sorted({str(v) for v in seen})
             held = f"{len(seen)} filled" + (
-                ": " + " | ".join(distinct) if 0 < len(distinct) <= 12 else "")
+                ": " + " | ".join(distinct) if 0 < len(distinct) <= 12 else ""
+            )
             ws.append([col, e["meaning"], e["content"], held])
         for e in entries:
             if e["tab"] == title and e["column"].startswith("("):
@@ -466,7 +557,9 @@ def add_usd(merged):
         done += usd["value_trt_usd"] is not None or usd["value_con_usd"] is not None
         out.append([usd[c] if c in usd else row.get(c) for c in new_header])
     out.freeze_panes = "C2"
-    print(f"USD: {done} of {len(rows) - 1} cost_return rows converted (usd_note says why not)")
+    print(
+        f"USD: {done} of {len(rows) - 1} cost_return rows converted (usd_note says why not)"
+    )
 
 
 def add_wb(merged, extracted):
@@ -480,8 +573,12 @@ def add_wb(merged, extracted):
         ws.cell(row=1, column=i, value=name)
     header = [c.value for c in ws[1]]
     for r in rows:
-        ws.append([WB_LABEL if h == "source" else WB_SOURCE if h == "batch" else r.get(h)
-                   for h in header])
+        ws.append(
+            [
+                WB_LABEL if h == "source" else WB_SOURCE if h == "batch" else r.get(h)
+                for h in header
+            ]
+        )
     out = merged.create_sheet("wb2022_left_out")
     cols = ("wb_row", "wb_study_id", "record_id", "title", "country", "reason")
     out.append(cols)
@@ -489,8 +586,10 @@ def add_wb(merged, extracted):
         out.append([r.get(c) for c in cols])
     out.freeze_panes = "A2"
     studies = len({r["wb_study_id"] for r in rows})
-    print(f"added {len(rows)} WB 2022 cost rows from {studies} studies; "
-          f"{len(left_out)} WB rows left out -> sheet wb2022_left_out")
+    print(
+        f"added {len(rows)} WB 2022 cost rows from {studies} studies; "
+        f"{len(left_out)} WB rows left out -> sheet wb2022_left_out"
+    )
 
 
 def main():
@@ -509,8 +608,13 @@ def main():
     p.add_argument("--all", action="store_true")
     p.add_argument("--no-wb", action="store_true")
     args = ap.parse_args()
-    {"new": cmd_new, "update": cmd_update, "qc": cmd_qc, "scope": cmd_scope,
-     "merge": cmd_merge}[args.cmd](args)
+    {
+        "new": cmd_new,
+        "update": cmd_update,
+        "qc": cmd_qc,
+        "scope": cmd_scope,
+        "merge": cmd_merge,
+    }[args.cmd](args)
 
 
 if __name__ == "__main__":

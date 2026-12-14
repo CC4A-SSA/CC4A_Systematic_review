@@ -19,13 +19,14 @@ What it does: The review's progress, step by step, as one interactive page.
   1. The practices: Pete Steward's practice vocabulary, each practice's row in
      the practice register and the changes made to follow register v0.2.
   2. The OpenAlex search.
-  3. Title and abstract screening: a chart of the screening by defined practice, the
+  3. Title and abstract screening: a table of the screening by defined practice, the
      screening for shaded perennials, and the person's QC of the model. Records
      with no abstract anywhere are left out for now.
   4. Full texts, what is available: from the latest merge (this review's batches
-     plus the 2022 World Bank rows), papers with data by country, practice and
-     outcome; papers read and rejected per outcome; the test of the extraction
-     agents against the 2022 data; records left out as out of scope.
+     plus the 2022 World Bank rows), papers with data by country and a chart of
+     papers per practice for each outcome; papers read and rejected per
+     outcome; the test of the extraction agents against the 2022 data; records
+     left out as out of scope.
   5. An example analysis: a practice's cost per ha over the years, in
      constant 2020 USD, from the latest merged workbook.
   6. Adoption: the share of households using each practice, averaged within
@@ -464,56 +465,30 @@ Every record was screened on its title and abstract by a GPT model (gpt-4.1-mini
 
 **`r fmt(overall$hits)` OpenAlex hits** → `r fmt(nrow(records))` unique records → `r fmt(overall$screened)` screened on title and abstract → **`r fmt(overall$included)` included** for full text, `r fmt(overall$unsure)` unsure for a person, `r fmt(overall$excluded)` excluded.
 
-The chart splits the screened records by the defined practice they study (the practice they name, or the one the practice check found). A record studying two practices counts under both. `r fmt(n_no_practice)` screened records studied none of the defined practices and are not shown; `r if (included_none == 0) "all of them were excluded" else paste0(fmt(included_none), " of them stay included, for the full-text screen to judge")`. Choose an outcome in the menu to see the records its searches found; hover for the numbers.
+The table splits the screened records by the defined practice they study (the practice they name, or the one the practice check found). A record studying two practices counts under both. `r fmt(n_no_practice)` screened records studied none of the defined practices and are not shown; `r if (included_none == 0) "all of them were excluded" else paste0(fmt(included_none), " of them stay included, for the full-text screen to judge")`.
 
-```{r practice-chart, fig.height = 7}
-STATUS <- c(included = "Included", unsure = "Unsure", excluded = "Excluded")
-STATUS_COLOURS <- c(included = "#31a354", unsure = "#fdae6b", excluded = "#d9d9d9")
+```{r practice-table}
 shown <- setdiff(names(PRACTICE_NAMES), "none")
-axis_labels <- ifelse(PRACTICE_SCOPE[shown] == "In scope", PRACTICE_NAMES[shown],
-                      paste0(PRACTICE_NAMES[shown], " (", tolower(PRACTICE_SCOPE[shown]), ")"))
-bars <- bind_rows(
-  mutate(screen_long, outcome = "all"),
-  screen_long
-) |>
-  distinct(outcome, practice, record_id, .keep_all = TRUE) |>
+screen_long |>
+  distinct(practice, record_id, .keep_all = TRUE) |>
   filter(practice %in% shown) |>
-  mutate(status = case_when(group == "included" ~ "included", group == "unsure" ~ "unsure",
-                            TRUE ~ "excluded")) |>
-  count(outcome, practice, status) |>
-  complete(outcome, practice = shown, status = names(STATUS), fill = list(n = 0L)) |>
-  group_by(outcome, practice) |>
-  mutate(screened = sum(n)) |>
-  ungroup() |>
-  mutate(label = factor(axis_labels[practice], levels = rev(axis_labels)))
-outcomes <- c(all = "All outcomes", OUTCOME_LABELS)
-fig <- plot_ly(height = 620)
-for (o in names(outcomes)) for (st in names(STATUS)) {
-  d <- filter(bars, outcome == o, status == st)
-  fig <- add_bars(fig, data = d, x = ~n, y = ~label, orientation = "h", name = STATUS[[st]],
-                  legendgroup = st, showlegend = o == "all", visible = o == "all",
-                  marker = list(color = STATUS_COLOURS[[st]],
-                                line = list(color = "#ffffff", width = 1)),
-                  text = ~paste0(label, "<br>", STATUS[[st]], ": ", fmt(n), " of ",
-                                 fmt(screened), " screened"),
-                  hoverinfo = "text", textposition = "none")
-}
-n_traces <- length(STATUS)
-buttons <- lapply(seq_along(outcomes), function(i) list(
-  method = "restyle", label = outcomes[[i]],
-  args = list("visible", as.list(rep(seq_along(outcomes) == i, each = n_traces)))))
-layout(fig, barmode = "stack", bargap = 0.25,
-       xaxis = list(title = "Records screened", gridcolor = "#eeeeee", zeroline = FALSE),
-       yaxis = list(title = "", ticksuffix = "  "),
-       legend = list(orientation = "h", x = 0, y = 1.08, traceorder = "normal"),
-       updatemenus = list(list(type = "dropdown", x = 1, y = 1.12, xanchor = "right",
-                               yanchor = "bottom", buttons = buttons, showactive = TRUE)),
-       margin = list(l = 10, r = 10, t = 80, b = 40))
+  group_by(practice) |>
+  summarise(Screened = n(), Included = sum(group == "included"),
+            Unsure = sum(group == "unsure"),
+            Excluded = sum(!group %in% c("included", "unsure")), .groups = "drop") |>
+  complete(practice = shown, fill = list(Screened = 0L, Included = 0L, Unsure = 0L,
+                                         Excluded = 0L)) |>
+  mutate(Practice = ifelse(PRACTICE_SCOPE[practice] == "In scope", PRACTICE_NAMES[practice],
+                           paste0(PRACTICE_NAMES[practice], " (",
+                                  tolower(PRACTICE_SCOPE[practice]), ")"))) |>
+  arrange(desc(Included)) |>
+  select(Practice, Screened, Included, Unsure, Excluded) |>
+  knitr::kable(align = "lrrrr", format.args = list(big.mark = ","))
 ```
 
 ### Checking the model: the person's QC
 
-A person checked three samples of the model's decisions from the title and abstract, with the model's decision in view: a random 50 of its includes, a random 100 of its excludes, and every record it was unsure about that had an abstract. Their decisions replace the model's in the chart above.
+A person checked three samples of the model's decisions from the title and abstract, with the model's decision in view: a random 50 of its includes, a random 100 of its excludes, and every record it was unsure about that had an abstract. Their decisions replace the model's in the table above.
 
 ```{r qc}
 qc_rows <- screen |> filter(checked)
@@ -581,9 +556,9 @@ n_avail_countries <- n_distinct(avail_country$iso3)
 
 ### What is available across Africa
 
-The latest merge (`r merge_name`) holds values from **`r n_avail` papers** in **`r n_avail_countries` African countries**: `r n_avail - n_avail_wb` read in full and kept by this review and `r n_avail_wb` from the 2022 World Bank extraction (a paper in both counts once). That is `r fmt(sum(avail$kind == "Costs and returns"))` cost and return values, `r fmt(sum(avail$kind == "Adoption"))` adoption values and `r fmt(sum(avail$kind == "Carbon finance"))` carbon finance values. `r fmt(n_to_extract)` included papers with a PDF are still to be read, so these counts will grow. The map counts papers by country (a paper with sites in two countries counts in both); the bars count papers per practice and outcome. Hover for numbers.
+The latest merge (`r merge_name`) holds values from **`r n_avail` papers** in **`r n_avail_countries` African countries**: `r n_avail - n_avail_wb` read in full and kept by this review and `r n_avail_wb` from the 2022 World Bank extraction (a paper in both counts once). That is `r fmt(sum(avail$kind == "Costs and returns"))` cost and return values, `r fmt(sum(avail$kind == "Adoption"))` adoption values and `r fmt(sum(avail$kind == "Carbon finance"))` carbon finance values. `r fmt(n_to_extract)` included papers with a PDF are still to be read, so these counts will grow. The map counts papers by country (a paper with sites in two countries counts in both). Hover for numbers.
 
-```{r avail-map-practices}
+```{r avail-map}
 map_d <- avail_country |>
   group_by(iso3) |>
   summarise(papers = n_distinct(record_id),
@@ -599,24 +574,44 @@ prac_d <- avail |>
             by = c("label", "kind"))
 prac_levels <- avail |> group_by(label) |> summarise(t = n_distinct(record_id)) |>
   arrange(t) |> pull(label)
-bscols(
-  widths = c(6, 6),
-  plot_ly(map_d, type = "choropleth", locations = ~iso3, z = ~papers,
-          colorscale = "Blues", reversescale = TRUE, height = 500, text = ~hover,
-          hoverinfo = "text", colorbar = list(title = "Papers", len = 0.6)) |>
-    layout(title = list(text = "Papers with data, by country", x = 0),
-           geo = list(scope = "africa", showframe = FALSE, showcountries = TRUE),
-           margin = list(l = 0, r = 0, t = 40, b = 0)),
-  plot_ly(prac_d, y = ~factor(label, prac_levels), x = ~papers, color = ~kind,
-          colors = OUTCOME_KINDS, type = "bar", orientation = "h", height = 500,
-          text = ~paste0("<b>", label, "</b><br>", kind, ": ", papers, " papers, ", countries,
-                         " countries"),
-          hoverinfo = "text", textposition = "none",
-          marker = list(line = list(color = "#fff", width = 1))) |>
-    layout(barmode = "group", title = list(text = "Papers per practice and outcome", x = 0),
-           xaxis = list(title = "Papers"), yaxis = list(title = ""),
-           legend = list(orientation = "h", y = -0.12), margin = list(l = 10))
-)
+plot_ly(map_d, type = "choropleth", locations = ~iso3, z = ~papers,
+        colorscale = "Blues", reversescale = TRUE, height = 520, text = ~hover,
+        hoverinfo = "text", colorbar = list(title = "Papers", len = 0.6)) |>
+  layout(title = list(text = "Papers with data, by country", x = 0),
+         geo = list(scope = "africa", showframe = FALSE, showcountries = TRUE),
+         margin = list(l = 0, r = 0, t = 40, b = 0))
+```
+
+### Papers per practice, by outcome
+
+How many papers give values for each practice, one panel per outcome (extracted by this review and the 2022 World Bank rows together). A paper reporting both costs and adoption counts in both panels; the practices are ordered by the number of papers across all outcomes. All panels share one scale, so bar lengths compare across outcomes. Hover for the split between this review and WB 2022, and the number of countries.
+
+```{r avail-practice-outcome, fig.height = 7}
+prac_full <- prac_d |>
+  complete(label = prac_levels, kind = factor(names(OUTCOME_KINDS), names(OUTCOME_KINDS)),
+           fill = list(papers = 0L, countries = 0L)) |>
+  left_join(avail |> group_by(label, kind) |>
+              summarise(wb = n_distinct(record_id[source == "WB 2022"]), .groups = "drop"),
+            by = c("label", "kind")) |>
+  mutate(wb = coalesce(wb, 0L), label = factor(label, prac_levels))
+x_max <- max(prac_full$papers) * 1.15
+panels <- lapply(names(OUTCOME_KINDS), function(k) {
+  d <- filter(prac_full, kind == k)
+  plot_ly(d, y = ~label, x = ~papers, type = "bar", orientation = "h", name = k,
+          marker = list(color = OUTCOME_KINDS[[k]]),
+          text = ~ifelse(papers > 0, papers, ""), textposition = "outside",
+          textfont = list(color = "#444", size = 11), cliponaxis = FALSE,
+          hovertext = ~paste0("<b>", label, "</b><br>", k, ": ", papers, " papers (",
+                              papers - wb, " this review, ", wb, " WB 2022)<br>",
+                              countries, " countries"),
+          hoverinfo = "text", showlegend = FALSE) |>
+    layout(xaxis = list(title = k, range = c(0, x_max), gridcolor = "#eeeeee",
+                        zeroline = FALSE),
+           yaxis = list(title = "", ticksuffix = "  "))
+})
+subplot(panels, nrows = 1, shareY = TRUE, titleX = TRUE, margin = 0.015) |>
+  layout(height = 130 + 30 * length(prac_levels), bargap = 0.3,
+         margin = list(l = 10, r = 20, t = 20, b = 50))
 ```
 
 Papers per practice and outcome, and how many countries they cover. A paper reporting both costs and adoption counts in both columns.
