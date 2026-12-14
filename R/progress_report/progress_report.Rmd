@@ -465,7 +465,7 @@ Every record was screened on its title and abstract by a GPT model (gpt-4.1-mini
 
 **`r fmt(overall$hits)` OpenAlex hits** → `r fmt(nrow(records))` unique records → `r fmt(overall$screened)` screened on title and abstract → **`r fmt(overall$included)` included** for full text, `r fmt(overall$unsure)` unsure for a person, `r fmt(overall$excluded)` excluded.
 
-The table splits the screened records by the defined practice they study (the practice they name, or the one the practice check found). A record studying two practices counts under both. `r fmt(n_no_practice)` screened records studied none of the defined practices and are not shown; `r if (included_none == 0) "all of them were excluded" else paste0(fmt(included_none), " of them stay included, for the full-text screen to judge")`.
+The table splits the screened records by the defined practice they study (screened records not counted as included or excluded are the unsure ones) (the practice they name, or the one the practice check found). A record studying two practices counts under both. `r fmt(n_no_practice)` screened records studied none of the defined practices and are not shown; `r if (included_none == 0) "all of them were excluded" else paste0(fmt(included_none), " of them stay included, for the full-text screen to judge")`.
 
 ```{r practice-table}
 shown <- setdiff(names(PRACTICE_NAMES), "none")
@@ -474,34 +474,31 @@ screen_long |>
   filter(practice %in% shown) |>
   group_by(practice) |>
   summarise(Screened = n(), Included = sum(group == "included"),
-            Unsure = sum(group == "unsure"),
             Excluded = sum(!group %in% c("included", "unsure")), .groups = "drop") |>
-  complete(practice = shown, fill = list(Screened = 0L, Included = 0L, Unsure = 0L,
-                                         Excluded = 0L)) |>
+  complete(practice = shown, fill = list(Screened = 0L, Included = 0L, Excluded = 0L)) |>
   mutate(Practice = ifelse(PRACTICE_SCOPE[practice] == "In scope", PRACTICE_NAMES[practice],
                            paste0(PRACTICE_NAMES[practice], " (",
                                   tolower(PRACTICE_SCOPE[practice]), ")"))) |>
   arrange(desc(Included)) |>
-  select(Practice, Screened, Included, Unsure, Excluded) |>
-  knitr::kable(align = "lrrrr", format.args = list(big.mark = ","))
+  select(Practice, Screened, Included, Excluded) |>
+  knitr::kable(align = "lrrr", format.args = list(big.mark = ","))
 ```
 
 ### Checking the model: the person's QC
 
-A person checked three samples of the model's decisions from the title and abstract, with the model's decision in view: a random 50 of its includes, a random 100 of its excludes, and every record it was unsure about that had an abstract. Their decisions replace the model's in the table above.
+A person checked the model's decisions from the title and abstract, with the model's decision in view: a random 50 of its includes and a random 100 of its excludes (table below), and every record it was unsure about that had an abstract. Their decisions replace the model's in the screening table above.
 
 ```{r qc}
 qc_rows <- screen |> filter(checked)
 qc_table <- qc_rows |>
+  filter(qc_sample != "decide unsure") |>
   mutate(Sample = recode(qc_sample, "check include" = "Random sample of the model's includes",
-                         "check exclude" = "Random sample of the model's excludes",
-                         "decide unsure" = "All the model's unsure records with an abstract")) |>
+                         "check exclude" = "Random sample of the model's excludes")) |>
   group_by(Sample) |>
   summarise(Checked = n(),
             `Person: include` = sum(qc == "include"),
             `Person: exclude` = sum(qc == "exclude"),
-            `Agreed with the model` = if (all(decision == "unsure")) "n/a"
-                                      else paste0(sum(qc == decision), " (", round(100 * mean(qc == decision)), "%)"),
+            `Agreed with the model` = paste0(sum(qc == decision), " (", round(100 * mean(qc == decision)), "%)"),
             .groups = "drop")
 knitr::kable(qc_table, align = "lrrrr")
 
@@ -540,10 +537,15 @@ avail <- bind_rows(
   mutate(select(cr, any_of(c("source", "record_id", "country", "practice"))), kind = "Costs and returns"),
   mutate(select(ad, any_of(c("source", "record_id", "country", "practice"))), kind = "Adoption"),
   mutate(select(cb, any_of(c("source", "record_id", "country", "practice"))), kind = "Carbon finance")) |>
-  filter(source == "WB 2022" | record_id %in% kept_ids, !is.na(practice)) |>
+  filter(source == "WB 2022" | record_id %in% kept_ids, !is.na(practice))
+# Only the practices defined in section 1; values the extraction tagged "other"
+# (no defined practice fits) are left out.
+n_other_vals <- sum(!avail$practice %in% vocab$practice_code)
+avail <- avail |>
+  filter(practice %in% vocab$practice_code) |>
   mutate(source = coalesce(source, "CC4A 2026"),
          kind = factor(kind, names(OUTCOME_KINDS)),
-         label = coalesce(PRACTICE_NAMES[practice], tools::toTitleCase(gsub("_", " ", practice))))
+         label = unname(PRACTICE_NAMES[practice]))
 avail_country <- avail |>
   mutate(iso3 = strsplit(coalesce(country, ""), "[;,/] *")) |>
   unnest(iso3) |>
@@ -556,7 +558,7 @@ n_avail_countries <- n_distinct(avail_country$iso3)
 
 ### What is available across Africa
 
-The latest merge (`r merge_name`) holds values from **`r n_avail` papers** in **`r n_avail_countries` African countries**: `r n_avail - n_avail_wb` read in full and kept by this review and `r n_avail_wb` from the 2022 World Bank extraction (a paper in both counts once). That is `r fmt(sum(avail$kind == "Costs and returns"))` cost and return values, `r fmt(sum(avail$kind == "Adoption"))` adoption values and `r fmt(sum(avail$kind == "Carbon finance"))` carbon finance values. `r fmt(n_to_extract)` included papers with a PDF are still to be read, so these counts will grow. The map counts papers by country (a paper with sites in two countries counts in both). Hover for numbers.
+The latest merge (`r merge_name`) holds values from **`r n_avail` papers** in **`r n_avail_countries` African countries**: `r n_avail - n_avail_wb` read in full and kept by this review and `r n_avail_wb` from the 2022 World Bank extraction (a paper in both counts once). That is `r fmt(sum(avail$kind == "Costs and returns"))` cost and return values, `r fmt(sum(avail$kind == "Adoption"))` adoption values and `r fmt(sum(avail$kind == "Carbon finance"))` carbon finance values, for the practices defined in section 1 (`r n_other_vals` values the extraction tagged as another practice are left out). `r fmt(n_to_extract)` included papers with a PDF are still to be read, so these counts will grow. The map counts papers by country (a paper with sites in two countries counts in both). Hover for numbers.
 
 ```{r avail-map}
 map_d <- avail_country |>
@@ -572,8 +574,12 @@ prac_d <- avail |>
   summarise(papers = n_distinct(record_id), .groups = "drop") |>
   left_join(count(distinct(avail_country, label, kind, iso3), label, kind, name = "countries"),
             by = c("label", "kind"))
-prac_levels <- avail |> group_by(label) |> summarise(t = n_distinct(record_id)) |>
-  arrange(t) |> pull(label)
+# Every in scope practice of section 1 (with none at zero), plus any other
+# defined practice that has values; fewest papers first.
+prac_levels <- tibble(label = unname(PRACTICE_NAMES[vocab$practice_code[vocab$scope == "in_scope"]])) |>
+  bind_rows(distinct(avail, label)) |> distinct() |>
+  left_join(avail |> group_by(label) |> summarise(t = n_distinct(record_id)), by = "label") |>
+  mutate(t = coalesce(t, 0L)) |> arrange(t) |> pull(label)
 plot_ly(map_d, type = "choropleth", locations = ~iso3, z = ~papers,
         colorscale = "Blues", reversescale = TRUE, height = 520, text = ~hover,
         hoverinfo = "text", colorbar = list(title = "Papers", len = 0.6)) |>
@@ -584,18 +590,20 @@ plot_ly(map_d, type = "choropleth", locations = ~iso3, z = ~papers,
 
 ### Papers per practice, by outcome
 
-How many papers give values for each practice, one panel per outcome (extracted by this review and the 2022 World Bank rows together). A paper reporting both costs and adoption counts in both panels; the practices are ordered by the number of papers across all outcomes. All panels share one scale, so bar lengths compare across outcomes. Hover for the split between this review and WB 2022, and the number of countries.
+How many papers give values for each practice defined in section 1, one panel for costs and returns and one for adoption (extracted by this review and the 2022 World Bank rows together). Carbon finance is left out: `r n_distinct(avail$record_id[avail$kind == "Carbon finance"])` paper so far (table below). A paper reporting both costs and adoption counts in both panels; the practices are ordered by the number of papers across all outcomes. Both panels share one scale, so bar lengths compare across outcomes. Hover for the split between this review and WB 2022, and the number of countries.
 
 ```{r avail-practice-outcome, fig.height = 7}
+FIG_KINDS <- setdiff(names(OUTCOME_KINDS), "Carbon finance")
 prac_full <- prac_d |>
-  complete(label = prac_levels, kind = factor(names(OUTCOME_KINDS), names(OUTCOME_KINDS)),
+  filter(kind %in% FIG_KINDS) |>
+  complete(label = prac_levels, kind = factor(FIG_KINDS, names(OUTCOME_KINDS)),
            fill = list(papers = 0L, countries = 0L)) |>
   left_join(avail |> group_by(label, kind) |>
               summarise(wb = n_distinct(record_id[source == "WB 2022"]), .groups = "drop"),
             by = c("label", "kind")) |>
   mutate(wb = coalesce(wb, 0L), label = factor(label, prac_levels))
 x_max <- max(prac_full$papers) * 1.15
-panels <- lapply(names(OUTCOME_KINDS), function(k) {
+panels <- lapply(FIG_KINDS, function(k) {
   d <- filter(prac_full, kind == k)
   plot_ly(d, y = ~label, x = ~papers, type = "bar", orientation = "h", name = k,
           marker = list(color = OUTCOME_KINDS[[k]]),
