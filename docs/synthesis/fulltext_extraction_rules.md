@@ -707,6 +707,11 @@ mention them in the paper's `notes`.
 - *Measured trial yields valued at one unit price per crop for every site and year, with no stated source and converted at an exchange rate from years after the trial*, are `modelled`, as measured yields with assumed prices (rules s4, batch 23 W7169711312) (W2577446921).
 - *A median printed in parentheses under a mean in a sensitivity table* is taken as its own row, with a note not to pool it with the means (W1569837444).
 
+**Settled at the check of batch 69 (auto, 15 Dec 2026; for Namita's review, see batch_069/decisions.md)**
+
+- *A count printed in the text that contradicts the paper's own table count and pooled means* (113 adopters in the text, N = 105 in the table, whose pooled means fit only 105) is replaced by the table count, with the text count and `paper_inconsistent` in `note`. A share printed only in the text is kept with a note that it fits neither count. This is the mirror of batch 33 (W2460813874).
+- *A share or count that a chapter cites to a published report of its own programme, where a co-author of the chapter wrote that report*, is `only_secondary`, as any published report is under batch 28. The co-author link does not make it the paper's own data (W1588605209).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
