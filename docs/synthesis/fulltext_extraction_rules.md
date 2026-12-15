@@ -683,6 +683,11 @@ mention them in the paper's `notes`.
 
 - *Two different papers in the same batch that print the same trial's economic figure* (a 2019 soil-loss paper and a 2020 agronomy paper with the same VCR chart, their only shared values): the record that documents the economics (prices, exchange rates, feedstock) keeps the rows; the other is `exclude`, `duplicate`, naming it, with every row dropped (W2949649168, duplicate of W3016427356).
 
+**Settled at the check of batch 63 (auto, 15 Dec 2026; for Namita's review, see batch_063/decisions.md)**
+
+- *A herbaceous legume broadcast as a fallow of one or two years and ploughed in before the crop* (Crotalaria, Pueraria), which the paper calls a cover crop even when it also calls it an improved fallow or a shrub, is `cover_crops` `green_manure_rotation`, as the one-season mucuna fallow of batch 48. The batch 4 `improved_fallow` rule stays for trees (W2022177538, W2124770514).
+- *The two treatment-effect columns of an endogenous switching regression* (ATT and ATU, whose printed difference is the paper's transitional heterogeneity) are two incremental rows, `value_con` empty, even when the text calls them each arm's level (W7116853764).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
