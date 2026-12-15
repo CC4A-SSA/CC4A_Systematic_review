@@ -702,6 +702,11 @@ mention them in the paper's `notes`.
 - *A ratio whose paper states only its cost base* ("ratio of benefit to cost that vary"), with values that compute as gross return over that base, is coded by what was calculated (`Benefit Cost Ratio (GRVC)`), as batch 3. `Benefit Cost Ratio (Unspecified)` stays for a ratio printed with no formula at all (W2327582984; compare W2254011632).
 - *A factorial of tillage systems in which the paper names no control and only ranks the combinations* (minimum tillage beside harrowed flat, bed and ridge, with the only direct comparison in words) keeps the vocabulary practice's values once, as observational rows (`no control`). It is not paired with each alternative system. The batch 1 factorial rule applies only when the paper has a control of its own (W2066673410).
 
+**Settled at the check of batch 67 (auto, 15 Dec 2026; for Namita's review, see batch_067/decisions.md)**
+
+- *Measured trial yields valued at one unit price per crop for every site and year, with no stated source and converted at an exchange rate from years after the trial*, are `modelled`, as measured yields with assumed prices (rules s4, batch 23 W7169711312) (W2577446921).
+- *A median printed in parentheses under a mean in a sensitivity table* is taken as its own row, with a note not to pool it with the means (W1569837444).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
