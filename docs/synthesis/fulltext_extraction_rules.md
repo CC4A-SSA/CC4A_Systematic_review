@@ -688,6 +688,11 @@ mention them in the paper's `notes`.
 - *A herbaceous legume broadcast as a fallow of one or two years and ploughed in before the crop* (Crotalaria, Pueraria), which the paper calls a cover crop even when it also calls it an improved fallow or a shrub, is `cover_crops` `green_manure_rotation`, as the one-season mucuna fallow of batch 48. The batch 4 `improved_fallow` rule stays for trees (W2022177538, W2124770514).
 - *The two treatment-effect columns of an endogenous switching regression* (ATT and ATU, whose printed difference is the paper's transitional heterogeneity) are two incremental rows, `value_con` empty, even when the text calls them each arm's level (W7116853764).
 
+**Settled at the check of batch 64 (auto, 15 Dec 2026; for Namita's review, see batch_064/decisions.md)**
+
+- *A before/after total that sums the gains of several sequential phases, where the vocabulary lever is added only in the last phase* (water, then more forage, then a concentrate, each for two weeks), is mostly not the practice's value: those rows are dropped. The values built on the final phase, with the whole bundle in place, are kept as a bundle (W7171844472).
+- *A text comparison with "the conventional system" whose control value cannot be the row's own trial set's control* (its labour cost lies outside that set's printed control range at the same daily rate) keeps the treatment value as an observational row (`no control`, `value_con` empty), as comparisons across trial sets are never built (W2770342536).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
