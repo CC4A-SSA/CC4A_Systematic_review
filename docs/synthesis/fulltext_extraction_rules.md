@@ -697,6 +697,11 @@ mention them in the paper's `notes`.
 
 - *A paper that prints, for one of its sites, a second version of a trial and seasons already extracted and checked under another record in an earlier batch*, with values that differ and no stated reason, has those site rows dropped as duplicates of the checked record. Its other sites, which have no counterpart, are kept. Which version stands is listed for a person (W2227261488, Zidyana rows; W1564413558 kept).
 
+**Settled at the check of batch 66 (auto, 15 Dec 2026; for Namita's review, see batch_066/decisions.md)**
+
+- *A ratio whose paper states only its cost base* ("ratio of benefit to cost that vary"), with values that compute as gross return over that base, is coded by what was calculated (`Benefit Cost Ratio (GRVC)`), as batch 3. `Benefit Cost Ratio (Unspecified)` stays for a ratio printed with no formula at all (W2327582984; compare W2254011632).
+- *A factorial of tillage systems in which the paper names no control and only ranks the combinations* (minimum tillage beside harrowed flat, bed and ridge, with the only direct comparison in words) keeps the vocabulary practice's values once, as observational rows (`no control`). It is not paired with each alternative system. The batch 1 factorial rule applies only when the paper has a control of its own (W2066673410).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
