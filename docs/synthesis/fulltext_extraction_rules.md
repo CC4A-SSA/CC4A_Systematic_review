@@ -693,6 +693,10 @@ mention them in the paper's `notes`.
 - *A before/after total that sums the gains of several sequential phases, where the vocabulary lever is added only in the last phase* (water, then more forage, then a concentrate, each for two weeks), is mostly not the practice's value: those rows are dropped. The values built on the final phase, with the whole bundle in place, are kept as a bundle (W7171844472).
 - *A text comparison with "the conventional system" whose control value cannot be the row's own trial set's control* (its labour cost lies outside that set's printed control range at the same daily rate) keeps the treatment value as an observational row (`no control`, `value_con` empty), as comparisons across trial sets are never built (W2770342536).
 
+**Settled at the check of batch 65 (auto, 15 Dec 2026; for Namita's review, see batch_065/decisions.md)**
+
+- *A paper that prints, for one of its sites, a second version of a trial and seasons already extracted and checked under another record in an earlier batch*, with values that differ and no stated reason, has those site rows dropped as duplicates of the checked record. Its other sites, which have no counterpart, are kept. Which version stands is listed for a person (W2227261488, Zidyana rows; W1564413558 kept).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
