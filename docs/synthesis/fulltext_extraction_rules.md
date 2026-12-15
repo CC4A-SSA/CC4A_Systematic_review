@@ -679,6 +679,10 @@ mention them in the paper's `notes`.
 
 - *Counts of respondent types in a purposive or quota sample whose groups the researchers fixed or chose for being at a stage of the practice* (equal quotas of 5 per self-identified group; a snowball subset of "evaluating farmers" that the paper says "are neither adopters nor non-adopters") are the sample's composition, not adoption: not taken, and a paper whose only rows they are is `exclude`, `no_outcome_data`. Batch 19 is kept for adopter and non-adopter counts drawn at random from an adoption-stratified roster (W2922256634, W3163668710).
 
+**Settled at the check of batch 62 (auto, 15 Dec 2026; for Namita's review, see batch_062/decisions.md)**
+
+- *Two different papers in the same batch that print the same trial's economic figure* (a 2019 soil-loss paper and a 2020 agronomy paper with the same VCR chart, their only shared values): the record that documents the economics (prices, exchange rates, feedstock) keeps the rows; the other is `exclude`, `duplicate`, naming it, with every row dropped (W2949649168, duplicate of W3016427356).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
