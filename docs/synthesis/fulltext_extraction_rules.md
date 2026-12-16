@@ -712,6 +712,12 @@ mention them in the paper's `notes`.
 - *A count printed in the text that contradicts the paper's own table count and pooled means* (113 adopters in the text, N = 105 in the table, whose pooled means fit only 105) is replaced by the table count, with the text count and `paper_inconsistent` in `note`. A share printed only in the text is kept with a note that it fits neither count. This is the mirror of batch 33 (W2460813874).
 - *A share or count that a chapter cites to a published report of its own programme, where a co-author of the chapter wrote that report*, is `only_secondary`, as any published report is under batch 28. The co-author link does not make it the paper's own data (W1588605209).
 
+**Settled at the check of batch 70 (auto, 16 Dec 2026; for Namita's review, see batch_070/decisions.md)**
+
+- *A co-adoption share of two vocabulary practices* (alley cropping with zero tillage, zero tillage with cover cropping) is not taken when each practice's own rate is printed, as a vocabulary practice paired with a non-vocabulary one is not (batch 24). A pair is kept only when the paper defines it as one practice, such as a CA adopter that requires minimum soil disturbance (W4377139140).
+- *A certainty equivalent, or a technology value imputed from certainty equivalents*, under an assumed risk-aversion coefficient is `Other (named)`, `data_type` `modelled`, with the coefficient in `scenario`, never a return. Values at a risk-neutral coefficient (rho = 0), which repeat the mean net returns, are not taken again (W2922376537).
+- *A fattening "total revenue" that values the whole marketing weight with no purchase price of the animal netted*, and a "gross margin" built on it, are `Other (named)`, with the formula saying that the animal's purchase price is not netted. This applies the batch 1 fattening rule to the margin as well as the revenue (W2550511988).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
