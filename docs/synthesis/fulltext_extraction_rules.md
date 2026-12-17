@@ -718,6 +718,10 @@ mention them in the paper's `notes`.
 - *A certainty equivalent, or a technology value imputed from certainty equivalents*, under an assumed risk-aversion coefficient is `Other (named)`, `data_type` `modelled`, with the coefficient in `scenario`, never a return. Values at a risk-neutral coefficient (rho = 0), which repeat the mean net returns, are not taken again (W2922376537).
 - *A fattening "total revenue" that values the whole marketing weight with no purchase price of the animal netted*, and a "gross margin" built on it, are `Other (named)`, with the formula saying that the animal's purchase price is not netted. This applies the batch 1 fattening rule to the margin as well as the revenue (W2550511988).
 
+**Settled at the check of batch 71 (auto, 17 Dec 2026; for Namita's review, see batch_071/decisions.md)**
+
+- *A year that is only the publication year of a cited price or data source* (a maize price "(FAOSTAT, 2017)" in a table note) is not a price year: `measurement_year` is left empty with the citation in `note`, as an access date is (W4205297370; batch 66 W4307623769).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
