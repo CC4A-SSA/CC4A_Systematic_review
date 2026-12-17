@@ -734,6 +734,10 @@ mention them in the paper's `notes`.
 
 - *Zaï or planting pits that the paper describes only as pits that capture water and concentrate manure or compost*, with no statement that the rest of the field is left untilled and no contrast with ploughed fields, are `water_harvesting` only (out of scope). A paper whose other practices are also out of scope is `exclude`, `practice_out_of_scope`. The batch 16 / 36 `ca_bundle` `min_till` with `water_harvesting` coding needs the paper to describe the pits or basins as dug in an otherwise untilled field, or to place them in a minimum-tillage category (W4413378510, W2996458096; batches 23 and 43).
 
+**Settled at the check of batch 75 (auto, 17 Dec 2026; for Namita's review, see batch_075/decisions.md)**
+
+- *A median of respondents' own guesses of the share of farmers in their community who use a practice* (each farmer scoring 0-100 "perceived adoption") is a perception, not an observed adoption rate: not taken, as ratings are not (batch 10) and locality figures are not (batch 18). Batch 74's village figures agreed by key informants in a group stay a separate case (W7199011073).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
