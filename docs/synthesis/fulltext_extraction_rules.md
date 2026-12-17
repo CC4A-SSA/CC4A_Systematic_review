@@ -726,6 +726,10 @@ mention them in the paper's `notes`.
 
 - None. Every decision applied an existing rule (batches 4, 13, 16, 24/40, 35, 46, 50, 58, 66; rules 0.3.2 dates).
 
+**Settled at the check of batch 73 (auto, 17 Dec 2026; for Namita's review, see batch_073/decisions.md)**
+
+- *Adoption rates from the Diagne average-treatment-effect framework* (ATE potential adoption rate, ATE1 among the exposed, ATE0 among the non-exposed) are kept as `share_households`, `data_type` `modelled`, as estimated rates farmers would reach (batch 15) and as treatment effects on survey data (batch 12). Each row notes that it is a model prediction: not to be pooled with observed rates, and not independent of the observed JEA. ATE0 also notes that it is a counterfactual for farmers who never heard of the practice (W2970963378).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
