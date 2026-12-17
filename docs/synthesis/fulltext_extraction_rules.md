@@ -738,6 +738,10 @@ mention them in the paper's `notes`.
 
 - *A median of respondents' own guesses of the share of farmers in their community who use a practice* (each farmer scoring 0-100 "perceived adoption") is a perception, not an observed adoption rate: not taken, as ratings are not (batch 10) and locality figures are not (batch 18). Batch 74's village figures agreed by key informants in a group stay a separate case (W7199011073).
 
+**Settled at the check of batch 76 (auto, 17 Dec 2026; for Namita's review, see batch_076/decisions.md)**
+
+- *A banana grid interplanted with maize* (banana "arranged in a rough grid shape" on about as much land as the maize, in a thesis that says no woody component has been introduced) is a harvested intercrop, not `trees_in_farmlands`: `exclude`, `no_defined_practice` when no other practice is studied. Batch 6 keeps banana only as the shade in coffee, and batch 14 keeps tree palms only scattered at low density in a crop field (W3169886842).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
