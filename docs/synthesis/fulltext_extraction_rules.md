@@ -742,6 +742,11 @@ mention them in the paper's `notes`.
 
 - *A banana grid interplanted with maize* (banana "arranged in a rough grid shape" on about as much land as the maize, in a thesis that says no woody component has been introduced) is a harvested intercrop, not `trees_in_farmlands`: `exclude`, `no_defined_practice` when no other practice is studied. Batch 6 keeps banana only as the shade in coffee, and batch 14 keeps tree palms only scattered at low density in a crop field (W3169886842).
 
+**Settled at the check of batch 77 (auto, 17 Dec 2026; for Namita's review, see batch_077/decisions.md)**
+
+- *Odds ratios whose size or SE cannot fit the descriptive scale the paper gives for the variable* (an OR of 4.5 per year of experience with an SD of 14 years; a "0/1" variable with a mean of 15) are kept as printed. Each such row gets a `paper_inconsistent` note, because adoption rows have no flag column. This is not an `integrity_concern` when Exp(B) = e^B and Wald = (B/SE)^2 hold (W2024310186).
+- *Key-informant adoption shares printed in the text with no base, method or definition* ("key respondents reported ... (60%)", "are said to be practicing") are not taken when the paper's own household survey contradicts them (batch 47). The batch 74 key-informant figures needed village figures agreed in a group by a described method (W4387501066).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
