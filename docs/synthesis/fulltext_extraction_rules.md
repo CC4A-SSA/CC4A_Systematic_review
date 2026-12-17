@@ -722,6 +722,10 @@ mention them in the paper's `notes`.
 
 - *A year that is only the publication year of a cited price or data source* (a maize price "(FAOSTAT, 2017)" in a table note) is not a price year: `measurement_year` is left empty with the citation in `note`, as an access date is (W4205297370; batch 66 W4307623769).
 
+**Settled at the check of batch 72 (auto, 17 Dec 2026; for Namita's review, see batch_072/decisions.md)**
+
+- None. Every decision applied an existing rule (batches 4, 13, 16, 24/40, 35, 46, 50, 58, 66; rules 0.3.2 dates).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
