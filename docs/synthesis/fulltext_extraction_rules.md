@@ -730,6 +730,10 @@ mention them in the paper's `notes`.
 
 - *Adoption rates from the Diagne average-treatment-effect framework* (ATE potential adoption rate, ATE1 among the exposed, ATE0 among the non-exposed) are kept as `share_households`, `data_type` `modelled`, as estimated rates farmers would reach (batch 15) and as treatment effects on survey data (batch 12). Each row notes that it is a model prediction: not to be pooled with observed rates, and not independent of the observed JEA. ATE0 also notes that it is a counterfactual for farmers who never heard of the practice (W2970963378).
 
+**Settled at the check of batch 74 (auto, 17 Dec 2026; for Namita's review, see batch_074/decisions.md)**
+
+- *Zaï or planting pits that the paper describes only as pits that capture water and concentrate manure or compost*, with no statement that the rest of the field is left untilled and no contrast with ploughed fields, are `water_harvesting` only (out of scope). A paper whose other practices are also out of scope is `exclude`, `practice_out_of_scope`. The batch 16 / 36 `ca_bundle` `min_till` with `water_harvesting` coding needs the paper to describe the pits or basins as dug in an otherwise untilled field, or to place them in a minimum-tillage category (W4413378510, W2996458096; batches 23 and 43).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
