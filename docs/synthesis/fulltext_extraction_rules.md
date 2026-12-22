@@ -761,6 +761,10 @@ mention them in the paper's `notes`.
 - *Planting basins listed only in a table of conservation agriculture practices* (beside rotation, residue retention, timely planting), with no description of the basins, are not placed in a minimum-tillage category: they are `water_harvesting` only and are not taken, as batch 74. A CA definition whose first principle is minimum soil disturbance does not make every listed item a tillage practice (W4387477445).
 - *A tree adopter group that the paper defines to include herbaceous legumes* ('fertilizer trees and shrubs' as 'leguminous trees and herbaceous legumes'), with a grain legume such as pigeon pea a large share of the species named and no split by species, is an umbrella, as batches 24 and 40: the rates and drivers are not taken, and a paper with no other practice is `exclude`, `no_defined_practice`. A paper on one tree species stays as batch 79 (W2899535743; compare W3159599006).
 
+**Settled at the check of batch 81 (auto, 22 Dec 2026; for Namita's review, see batch_081/decisions.md)**
+
+- None. Every decision applied an existing rule (batches 1, 9, 21, 22, 27, 34, 35, 45, 69, 71, 77).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
