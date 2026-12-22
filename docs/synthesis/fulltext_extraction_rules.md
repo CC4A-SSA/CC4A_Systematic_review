@@ -747,6 +747,11 @@ mention them in the paper's `notes`.
 - *Odds ratios whose size or SE cannot fit the descriptive scale the paper gives for the variable* (an OR of 4.5 per year of experience with an SD of 14 years; a "0/1" variable with a mean of 15) are kept as printed. Each such row gets a `paper_inconsistent` note, because adoption rows have no flag column. This is not an `integrity_concern` when Exp(B) = e^B and Wald = (B/SE)^2 hold (W2024310186).
 - *Key-informant adoption shares printed in the text with no base, method or definition* ("key respondents reported ... (60%)", "are said to be practicing") are not taken when the paper's own household survey contradicts them (batch 47). The batch 74 key-informant figures needed village figures agreed in a group by a described method (W4387501066).
 
+**Settled at the check of batch 78 (auto, 22 Dec 2026; for Namita's review, see batch_078/decisions.md)**
+
+- *Shares of farmers who declare having protected a tree species when clearing land for slash-and-burn crop fields* (baobabs left standing in maize and cassava fields) are `trees_in_farmlands` parkland retention, as scattered retained trees in a crop field (batches 14, 18, 39, 55), even when a text sentence also names home gardens and the paper is about conserving one species. Each row notes that it must not be pooled with crop parkland without a check (W1986961539).
+- *A bar in an agroforestry-technology chart that names only a tree type* ('Multipurpose trees & shrubs'), with no arrangement on cropland, is not taken. Batch 54 keeps an undefined type only when its name implies crops (agrisilviculture). 'Conservation hedges' are hedgerows, so they are `boundary_plantings` (W7215655816).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
