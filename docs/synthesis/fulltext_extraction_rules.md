@@ -752,6 +752,10 @@ mention them in the paper's `notes`.
 - *Shares of farmers who declare having protected a tree species when clearing land for slash-and-burn crop fields* (baobabs left standing in maize and cassava fields) are `trees_in_farmlands` parkland retention, as scattered retained trees in a crop field (batches 14, 18, 39, 55), even when a text sentence also names home gardens and the paper is about conserving one species. Each row notes that it must not be pooled with crop parkland without a check (W1986961539).
 - *A bar in an agroforestry-technology chart that names only a tree type* ('Multipurpose trees & shrubs'), with no arrangement on cropland, is not taken. Batch 54 keeps an undefined type only when its name implies crops (agrisilviculture). 'Conservation hedges' are hedgerows, so they are `boundary_plantings` (W7215655816).
 
+**Settled at the check of batch 79 (auto, 22 Dec 2026; for Namita's review, see batch_079/decisions.md)**
+
+- None. Every decision applied an existing rule (batches 1, 8, 11, 13, 16, 20, 29, 41, 46, 53, 54, 56, 70, 73/75; rules s3 replicates and locations).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
