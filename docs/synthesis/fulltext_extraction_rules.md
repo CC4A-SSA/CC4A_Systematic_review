@@ -769,6 +769,10 @@ mention them in the paper's `notes`.
 
 - *A planted-against-retained split in a sample chosen for holding the practice* (cocoa farmers selected for having shade trees: 79 introduced shade, 12 pre-existing only) is a split of the practice's users, as batches 20 and 28, not adoption. A paper with no other row is `exclude`, `no_outcome_data`. Batch 39 keeps such a split only when the sample was not chosen on the practice (W3049335483; compare W4405827831).
 
+**Settled at the check of batch 83 (auto, 22 Dec 2026; for Namita's review, see batch_083/decisions.md)**
+
+- None. Every decision applied an existing rule (batches 3, 8, 9, 21, 24, 27, 29, 44, 47, 53, 54, 77; location pass renamed units).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
