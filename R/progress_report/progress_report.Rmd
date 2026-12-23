@@ -383,6 +383,9 @@ by_outcome <- included_all |>
                            TRUE ~ names(STAGES)[5]),
          stage = factor(stage, names(STAGES)))
 n_to_extract <- sum(by_outcome$stage == names(STAGES)[4])
+# Every PDF in hand has been read once nothing is waiting; the wording below
+# follows this rather than being edited by hand.
+extraction_done <- n_to_extract == 0
 ```
 
 ## Where the review is
@@ -397,9 +400,12 @@ steps <- list(
            fmt(overall$unsure), " unsure, for a person")),
   c("3", "Full texts through Zotero", "In progress",
     paste0(fmt(n_pdf), " of ", fmt(overall$included), " PDFs found")),
-  c("4", "Data extraction", "In progress, in batches of 30",
+  c("4", "Data extraction",
+    ifelse(extraction_done, "Done for every PDF in hand", "In progress, in batches of 30"),
     paste0(nrow(batches), " batches, ", n_batch_papers, " papers read, ", sum(batches$Kept),
-           " kept; ", fmt(n_to_extract), " with a PDF still to read; ",
+           " kept; ",
+           ifelse(extraction_done, "no PDF left to read; ",
+                  paste0(fmt(n_to_extract), " with a PDF still to read; ")),
            fmt(nrow(scope_excluded)), " left out as their practices are out of scope"))
 )
 cards <- vapply(steps, function(s) sprintf(
@@ -558,7 +564,7 @@ n_avail_countries <- n_distinct(avail_country$iso3)
 
 ### What is available across Africa
 
-The latest merge (`r merge_name`) holds values from **`r n_avail` papers** in **`r n_avail_countries` African countries**: `r n_avail - n_avail_wb` read in full and kept by this review and `r n_avail_wb` from the 2022 World Bank extraction (a paper in both counts once). That is `r fmt(sum(avail$kind == "Costs and returns"))` cost and return values, `r fmt(sum(avail$kind == "Adoption"))` adoption values and `r fmt(sum(avail$kind == "Carbon finance"))` carbon finance values, for the practices defined in section 1 (`r n_other_vals` values the extraction tagged as another practice are left out). `r fmt(n_to_extract)` included papers with a PDF are still to be read, so these counts will grow. The map counts papers by country (a paper with sites in two countries counts in both). Hover for numbers.
+The latest merge (`r merge_name`) holds values from **`r n_avail` papers** in **`r n_avail_countries` African countries**: `r n_avail - n_avail_wb` read in full and kept by this review and `r n_avail_wb` from the 2022 World Bank extraction (a paper in both counts once). That is `r fmt(sum(avail$kind == "Costs and returns"))` cost and return values, `r fmt(sum(avail$kind == "Adoption"))` adoption values and `r fmt(sum(avail$kind == "Carbon finance"))` carbon finance values, for the practices defined in section 1 (`r n_other_vals` values the extraction tagged as another practice are left out). `r if (extraction_done) paste0('Every included paper with a PDF has now been read, so these counts will change only as the ', fmt(n_pdf_missing), ' papers still without a PDF are found and read.') else paste0(fmt(n_to_extract), ' included papers with a PDF are still to be read, so these counts will grow.')` The map counts papers by country (a paper with sites in two countries counts in both). Hover for numbers.
 
 ```{r avail-map}
 map_d <- avail_country |>
@@ -917,7 +923,7 @@ ad_summary |>
 
 ## 7. Next steps
 
-1. **Extraction at scale.** Batch `r nrow(batches) + 1` next: the `r fmt(n_to_extract)` included records with a PDF still to read, 30 at a time, with the resolver settling open points by precedent.
+1. **Extraction.** `r if (extraction_done) paste0('Every PDF in hand has been read, in ', nrow(batches), ' batches. A PDF found later goes through the same steps, 30 at a time, starting at batch ', nrow(batches) + 1, '. Six PDFs in Zotero are the wrong file or are incomplete and need fetching again (see left_for_a_person.md).') else paste0('Batch ', nrow(batches) + 1, ' next: the ', fmt(n_to_extract), ' included records with a PDF still to read, 30 at a time, with the resolver settling open points by precedent.')`
 2. **For a person.** Review the auto settled blocks in the rules and `left_for_a_person.md` (cocoa certification, tied ridging and planting pits, olive and fruit orchards, possible fabrication).
 3. **Records left out unread.** `r fmt(nrow(scope_excluded))` records were left out on their title and abstract tags alone (`r sum(scope_excluded$outcome_folder == "Multiple outcomes")` of them in *Multiple outcomes*); screening their full texts would recover any that do study an in scope practice.
 4. **Full texts.** Find PDFs for the `r fmt(n_pdf_missing)` included records that have none yet.

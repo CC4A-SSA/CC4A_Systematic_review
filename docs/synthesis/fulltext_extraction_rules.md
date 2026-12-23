@@ -679,6 +679,100 @@ mention them in the paper's `notes`.
 
 - *Counts of respondent types in a purposive or quota sample whose groups the researchers fixed or chose for being at a stage of the practice* (equal quotas of 5 per self-identified group; a snowball subset of "evaluating farmers" that the paper says "are neither adopters nor non-adopters") are the sample's composition, not adoption: not taken, and a paper whose only rows they are is `exclude`, `no_outcome_data`. Batch 19 is kept for adopter and non-adopter counts drawn at random from an adoption-stratified roster (W2922256634, W3163668710).
 
+**Settled at the check of batch 62 (auto, 15 Dec 2026; for Namita's review, see batch_062/decisions.md)**
+
+- *Two different papers in the same batch that print the same trial's economic figure* (a 2019 soil-loss paper and a 2020 agronomy paper with the same VCR chart, their only shared values): the record that documents the economics (prices, exchange rates, feedstock) keeps the rows; the other is `exclude`, `duplicate`, naming it, with every row dropped (W2949649168, duplicate of W3016427356).
+
+**Settled at the check of batch 63 (auto, 15 Dec 2026; for Namita's review, see batch_063/decisions.md)**
+
+- *A herbaceous legume broadcast as a fallow of one or two years and ploughed in before the crop* (Crotalaria, Pueraria), which the paper calls a cover crop even when it also calls it an improved fallow or a shrub, is `cover_crops` `green_manure_rotation`, as the one-season mucuna fallow of batch 48. The batch 4 `improved_fallow` rule stays for trees (W2022177538, W2124770514).
+- *The two treatment-effect columns of an endogenous switching regression* (ATT and ATU, whose printed difference is the paper's transitional heterogeneity) are two incremental rows, `value_con` empty, even when the text calls them each arm's level (W7116853764).
+
+**Settled at the check of batch 64 (auto, 15 Dec 2026; for Namita's review, see batch_064/decisions.md)**
+
+- *A before/after total that sums the gains of several sequential phases, where the vocabulary lever is added only in the last phase* (water, then more forage, then a concentrate, each for two weeks), is mostly not the practice's value: those rows are dropped. The values built on the final phase, with the whole bundle in place, are kept as a bundle (W7171844472).
+- *A text comparison with "the conventional system" whose control value cannot be the row's own trial set's control* (its labour cost lies outside that set's printed control range at the same daily rate) keeps the treatment value as an observational row (`no control`, `value_con` empty), as comparisons across trial sets are never built (W2770342536).
+
+**Settled at the check of batch 65 (auto, 15 Dec 2026; for Namita's review, see batch_065/decisions.md)**
+
+- *A paper that prints, for one of its sites, a second version of a trial and seasons already extracted and checked under another record in an earlier batch*, with values that differ and no stated reason, has those site rows dropped as duplicates of the checked record. Its other sites, which have no counterpart, are kept. Which version stands is listed for a person (W2227261488, Zidyana rows; W1564413558 kept).
+
+**Settled at the check of batch 66 (auto, 15 Dec 2026; for Namita's review, see batch_066/decisions.md)**
+
+- *A ratio whose paper states only its cost base* ("ratio of benefit to cost that vary"), with values that compute as gross return over that base, is coded by what was calculated (`Benefit Cost Ratio (GRVC)`), as batch 3. `Benefit Cost Ratio (Unspecified)` stays for a ratio printed with no formula at all (W2327582984; compare W2254011632).
+- *A factorial of tillage systems in which the paper names no control and only ranks the combinations* (minimum tillage beside harrowed flat, bed and ridge, with the only direct comparison in words) keeps the vocabulary practice's values once, as observational rows (`no control`). It is not paired with each alternative system. The batch 1 factorial rule applies only when the paper has a control of its own (W2066673410).
+
+**Settled at the check of batch 67 (auto, 15 Dec 2026; for Namita's review, see batch_067/decisions.md)**
+
+- *Measured trial yields valued at one unit price per crop for every site and year, with no stated source and converted at an exchange rate from years after the trial*, are `modelled`, as measured yields with assumed prices (rules s4, batch 23 W7169711312) (W2577446921).
+- *A median printed in parentheses under a mean in a sensitivity table* is taken as its own row, with a note not to pool it with the means (W1569837444).
+
+**Settled at the check of batch 69 (auto, 15 Dec 2026; for Namita's review, see batch_069/decisions.md)**
+
+- *A count printed in the text that contradicts the paper's own table count and pooled means* (113 adopters in the text, N = 105 in the table, whose pooled means fit only 105) is replaced by the table count, with the text count and `paper_inconsistent` in `note`. A share printed only in the text is kept with a note that it fits neither count. This is the mirror of batch 33 (W2460813874).
+- *A share or count that a chapter cites to a published report of its own programme, where a co-author of the chapter wrote that report*, is `only_secondary`, as any published report is under batch 28. The co-author link does not make it the paper's own data (W1588605209).
+
+**Settled at the check of batch 70 (auto, 16 Dec 2026; for Namita's review, see batch_070/decisions.md)**
+
+- *A co-adoption share of two vocabulary practices* (alley cropping with zero tillage, zero tillage with cover cropping) is not taken when each practice's own rate is printed, as a vocabulary practice paired with a non-vocabulary one is not (batch 24). A pair is kept only when the paper defines it as one practice, such as a CA adopter that requires minimum soil disturbance (W4377139140).
+- *A certainty equivalent, or a technology value imputed from certainty equivalents*, under an assumed risk-aversion coefficient is `Other (named)`, `data_type` `modelled`, with the coefficient in `scenario`, never a return. Values at a risk-neutral coefficient (rho = 0), which repeat the mean net returns, are not taken again (W2922376537).
+- *A fattening "total revenue" that values the whole marketing weight with no purchase price of the animal netted*, and a "gross margin" built on it, are `Other (named)`, with the formula saying that the animal's purchase price is not netted. This applies the batch 1 fattening rule to the margin as well as the revenue (W2550511988).
+
+**Settled at the check of batch 71 (auto, 17 Dec 2026; for Namita's review, see batch_071/decisions.md)**
+
+- *A year that is only the publication year of a cited price or data source* (a maize price "(FAOSTAT, 2017)" in a table note) is not a price year: `measurement_year` is left empty with the citation in `note`, as an access date is (W4205297370; batch 66 W4307623769).
+
+**Settled at the check of batch 72 (auto, 17 Dec 2026; for Namita's review, see batch_072/decisions.md)**
+
+- None. Every decision applied an existing rule (batches 4, 13, 16, 24/40, 35, 46, 50, 58, 66; rules 0.3.2 dates).
+
+**Settled at the check of batch 73 (auto, 17 Dec 2026; for Namita's review, see batch_073/decisions.md)**
+
+- *Adoption rates from the Diagne average-treatment-effect framework* (ATE potential adoption rate, ATE1 among the exposed, ATE0 among the non-exposed) are kept as `share_households`, `data_type` `modelled`, as estimated rates farmers would reach (batch 15) and as treatment effects on survey data (batch 12). Each row notes that it is a model prediction: not to be pooled with observed rates, and not independent of the observed JEA. ATE0 also notes that it is a counterfactual for farmers who never heard of the practice (W2970963378).
+
+**Settled at the check of batch 74 (auto, 17 Dec 2026; for Namita's review, see batch_074/decisions.md)**
+
+- *Zaï or planting pits that the paper describes only as pits that capture water and concentrate manure or compost*, with no statement that the rest of the field is left untilled and no contrast with ploughed fields, are `water_harvesting` only (out of scope). A paper whose other practices are also out of scope is `exclude`, `practice_out_of_scope`. The batch 16 / 36 `ca_bundle` `min_till` with `water_harvesting` coding needs the paper to describe the pits or basins as dug in an otherwise untilled field, or to place them in a minimum-tillage category (W4413378510, W2996458096; batches 23 and 43).
+
+**Settled at the check of batch 75 (auto, 17 Dec 2026; for Namita's review, see batch_075/decisions.md)**
+
+- *A median of respondents' own guesses of the share of farmers in their community who use a practice* (each farmer scoring 0-100 "perceived adoption") is a perception, not an observed adoption rate: not taken, as ratings are not (batch 10) and locality figures are not (batch 18). Batch 74's village figures agreed by key informants in a group stay a separate case (W7199011073).
+
+**Settled at the check of batch 76 (auto, 17 Dec 2026; for Namita's review, see batch_076/decisions.md)**
+
+- *A banana grid interplanted with maize* (banana "arranged in a rough grid shape" on about as much land as the maize, in a thesis that says no woody component has been introduced) is a harvested intercrop, not `trees_in_farmlands`: `exclude`, `no_defined_practice` when no other practice is studied. Batch 6 keeps banana only as the shade in coffee, and batch 14 keeps tree palms only scattered at low density in a crop field (W3169886842).
+
+**Settled at the check of batch 77 (auto, 17 Dec 2026; for Namita's review, see batch_077/decisions.md)**
+
+- *Odds ratios whose size or SE cannot fit the descriptive scale the paper gives for the variable* (an OR of 4.5 per year of experience with an SD of 14 years; a "0/1" variable with a mean of 15) are kept as printed. Each such row gets a `paper_inconsistent` note, because adoption rows have no flag column. This is not an `integrity_concern` when Exp(B) = e^B and Wald = (B/SE)^2 hold (W2024310186).
+- *Key-informant adoption shares printed in the text with no base, method or definition* ("key respondents reported ... (60%)", "are said to be practicing") are not taken when the paper's own household survey contradicts them (batch 47). The batch 74 key-informant figures needed village figures agreed in a group by a described method (W4387501066).
+
+**Settled at the check of batch 78 (auto, 22 Dec 2026; for Namita's review, see batch_078/decisions.md)**
+
+- *Shares of farmers who declare having protected a tree species when clearing land for slash-and-burn crop fields* (baobabs left standing in maize and cassava fields) are `trees_in_farmlands` parkland retention, as scattered retained trees in a crop field (batches 14, 18, 39, 55), even when a text sentence also names home gardens and the paper is about conserving one species. Each row notes that it must not be pooled with crop parkland without a check (W1986961539).
+- *A bar in an agroforestry-technology chart that names only a tree type* ('Multipurpose trees & shrubs'), with no arrangement on cropland, is not taken. Batch 54 keeps an undefined type only when its name implies crops (agrisilviculture). 'Conservation hedges' are hedgerows, so they are `boundary_plantings` (W7215655816).
+
+**Settled at the check of batch 79 (auto, 22 Dec 2026; for Namita's review, see batch_079/decisions.md)**
+
+- None. Every decision applied an existing rule (batches 1, 8, 11, 13, 16, 20, 29, 41, 46, 53, 54, 56, 70, 73/75; rules s3 replicates and locations).
+
+**Settled at the check of batch 80 (auto, 22 Dec 2026; for Namita's review, see batch_080/decisions.md)**
+
+- *Planting basins listed only in a table of conservation agriculture practices* (beside rotation, residue retention, timely planting), with no description of the basins, are not placed in a minimum-tillage category: they are `water_harvesting` only and are not taken, as batch 74. A CA definition whose first principle is minimum soil disturbance does not make every listed item a tillage practice (W4387477445).
+- *A tree adopter group that the paper defines to include herbaceous legumes* ('fertilizer trees and shrubs' as 'leguminous trees and herbaceous legumes'), with a grain legume such as pigeon pea a large share of the species named and no split by species, is an umbrella, as batches 24 and 40: the rates and drivers are not taken, and a paper with no other practice is `exclude`, `no_defined_practice`. A paper on one tree species stays as batch 79 (W2899535743; compare W3159599006).
+
+**Settled at the check of batch 81 (auto, 22 Dec 2026; for Namita's review, see batch_081/decisions.md)**
+
+- None. Every decision applied an existing rule (batches 1, 9, 21, 22, 27, 34, 35, 45, 69, 71, 77).
+
+**Settled at the check of batch 82 (auto, 22 Dec 2026; for Namita's review, see batch_082/decisions.md)**
+
+- *A planted-against-retained split in a sample chosen for holding the practice* (cocoa farmers selected for having shade trees: 79 introduced shade, 12 pre-existing only) is a split of the practice's users, as batches 20 and 28, not adoption. A paper with no other row is `exclude`, `no_outcome_data`. Batch 39 keeps such a split only when the sample was not chosen on the practice (W3049335483; compare W4405827831).
+
+**Settled at the check of batch 83 (auto, 22 Dec 2026; for Namita's review, see batch_083/decisions.md)**
+
+- None. Every decision applied an existing rule (batches 3, 8, 9, 21, 24, 27, 29, 44, 47, 53, 54, 77; location pass renamed units).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
