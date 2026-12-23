@@ -26,7 +26,9 @@ that is out of scope as a whole (paper_out_of_scope: its confirmed practices
 are all out of scope and no row names one in scope), rows coded "other" too.
 Rows a person dropped at the
 check (a "dropped" field giving the reason) go on the dropped sheet and are
-not checked; their second-reader findings are left off. Each data sheet runs
+not checked; their second-reader findings are left off. Rows a person kept
+or fixed (a "person_checked" field, py/nj_qc_apply.py) stay in the data
+whatever the checks say, and are left off the problems and to_check sheets. Each data sheet runs
 record_id, title, row; where and what (country, product); the practices; the
 outcome with its values; costs; page and quote; the checks last.
 From rules 0.4.0 a paper carries `locations` (admin1, admin2, printed
@@ -544,13 +546,17 @@ def main():
                 row["check_cell"] = check_cell(row, table)
                 row["check_fields"] = check_fields(row, table,
                                                    str(ex.get("rules_version") or ""))
-                if row["check_quote"] == "not_found":
+                # A person's check (person_checked, py/nj_qc_apply.py) outranks
+                # the automatic ones: the row stays in the data and off the
+                # problems and to_check sheets, its check results kept on it.
+                checked = bool(row.get("person_checked"))
+                if row["check_quote"] == "not_found" and not checked:
                     problems.append({"table": table, **row})
                     continue
                 clean[table].append(row)
-                if any(row[c] not in ("ok", "n/a") for c in CHECKS[1:]):
+                if not checked and any(row[c] not in ("ok", "n/a") for c in CHECKS[1:]):
                     problems.append({"table": table, **row})
-                if row.get("extraction_method") in BY_EYE:
+                if row.get("extraction_method") in BY_EYE and not checked:
                     by_eye.append({"table": table, "person_value": None,
                                    "person_ok": None, **row})
         review = read_qc(args.dir / "qc" / f"{rid}.json", ex, qc, skip, title)
