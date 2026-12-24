@@ -149,6 +149,9 @@ def plan(kind, d, ex, file_name):
     paper = rec is ex or table == "sampling"
     data_row = table in TABLES
     who = f"{CHECKER} {TODAY}"
+    if data_row and rec.get("dropped") and decision != "drop":
+        return None, [], f"the row is already dropped ({str(rec['dropped'])[:80]}); " \
+                         "to bring it back, say so to Claude"
 
     if decision == "drop":
         if not data_row:
@@ -273,8 +276,8 @@ def main():
     for n in batches:
         subprocess.run(py + [str(ROOT / "py" / "check_extraction.py"), "--batch", str(n)],
                        check=True, stdout=subprocess.DEVNULL)
-    subprocess.run(py + [str(ROOT / "py" / "batch.py"), "update"], check=True,
-                   stdout=subprocess.DEVNULL)
+        subprocess.run(py + [str(ROOT / "py" / "batch.py"), "update", str(n)], check=True,
+                       stdout=subprocess.DEVNULL)
     subprocess.run(py + [str(ROOT / "py" / "batch.py"), "merge", "--all"], check=True)
     print(f"checked again: batches {', '.join(map(str, batches))}; merge rebuilt")
 
