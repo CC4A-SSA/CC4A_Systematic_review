@@ -11,7 +11,9 @@ calendar years, converts value_trt and value_con to
              consumer price index (mean over the same years), so costs from
              different years can be compared
 The unit keeps its denominator: "XOF thousand/farm/year" becomes
-"USD/farm/year" (thousand and million are multiplied out). Values already in
+"USD/farm/year" (thousand and million are multiplied out, written before or
+after the code: "000 NGN/ha", "KES '000/ha"). EUR uses the World Bank's euro
+area rate (EMU, from 1999). Values already in
 USD get the same columns (no rate). A new-currency code on values from before
 its redenomination (GHS before 2007, ZMW before 2013: old_code in
 currencies.csv) is read as the old currency, said in usd_note. Nothing is
@@ -33,8 +35,11 @@ from paths import ROOT
 COLUMNS = ("value_trt_usd", "value_con_usd", "value_trt_usd2020", "value_con_usd2020",
            "usd_unit", "usd_rate", "usd_years", "usd_note")
 BASE_YEAR = 2020
-SCALE = {"": 1, "thousand": 1e3, "million": 1e6}
-UNIT = re.compile(r"^([A-Z]{3})(?:\s+(thousand|million))?\b(.*)$")
+SCALE = {"": 1, "thousand": 1e3, "000": 1e3, "1000": 1e3, "'000": 1e3, "million": 1e6}
+# The scale is printed after the code ("XOF thousand/ha", "KES '000/ha") or
+# before it ("000 NGN/ha", "thousand UGX/acre", "million GHC/ha").
+UNIT = re.compile(r"^(?:(thousand|million|1000|000)\s+)?([A-Z]{3})"
+                  r"(?:\s*('000)|\s+(thousand|million))?(?![A-Za-z])(.*)$")
 
 
 def _read(name):
@@ -72,10 +77,11 @@ def convert(row: dict) -> dict:
     out = dict.fromkeys(COLUMNS)
     unit = (row.get("outcome_unit") or "").strip()
     m = UNIT.match(unit)
-    if not m or m.group(1) not in CURRENCIES:
+    if not m or m.group(2) not in CURRENCIES:
         out["usd_note"] = f"not a money unit ({unit or 'no unit'})"
         return out
-    code, scale, rest = m.group(1), SCALE[m.group(2) or ""], m.group(3)
+    code, rest = m.group(2), m.group(5)
+    scale = SCALE[m.group(1) or m.group(3) or m.group(4) or ""]
     ys = years(row.get("measurement_year"))
     if not ys:
         out["usd_note"] = f"no calendar year ({row.get('measurement_year') or 'empty'})"
