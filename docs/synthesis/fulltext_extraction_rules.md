@@ -776,6 +776,7 @@ mention them in the paper's `notes`.
 **Settled at the person QC (Namita, 24 Dec 2026)**
 
 - *Model runs under alternative scenarios are out of scope.* A sensitivity analysis or what-if run (changed prices, costs, yields, wages, discount or interest rates, subsidies, certification, carbon prices or payment schemes, risk aversion, simulated shocks or weather years, policies, forecasts after the study) is not extracted. Only the model's base case is: the run the paper calls base, baseline, actual, current or default, or the one at the prices and yields observed in the study. When a paper prints only alternative runs and no base case, nothing of the model is taken. Rows that are not scenarios stay: groups of farmers, the actual prices of historical periods, econometric specifications, treatment effects (ATT, ATU), the discount rate of an NPV. Carbon value that no one was paid is a scenario. Applied to batches 1 to 83: 1,219 rows dropped in 63 papers, each with its reason (the decision on every scenario label is in extractions/fulltext/rule_scenarios_2026-12-24.csv). W1574444650 (Senegal Faidherbia, Table 4.15 and the other carbon-payment tables) is the case that raised it; its Table 4.14 budget with and without trees is kept.
+- *A paper the scenario rule leaves with no row is `exclude`, `no_outcome_data`* (28 Dec 2026): W1946716196 (green-manure partial budget run only as a price and wage grid, no base case), W2615784705 (modelled budgets under yield and sale-date scenarios) and W2588425410 (SWAT and system-dynamics policy runs).
 
 ### adoption
 
