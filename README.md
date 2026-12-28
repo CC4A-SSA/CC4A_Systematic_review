@@ -258,6 +258,8 @@ script.
 `synthesis/` is the protocol itself: Pete's handover pack (`00` to `09`,
 the schema CSV and the Excel template) and the Chun addendum (`10`).
 `workflow_diagram.md` is where the one page figure will go.
+`runbook_extraction_batch.md` is how to run one full-text extraction batch,
+with the prompts given to Claude Code at each step.
 
 ### outputs/
 
