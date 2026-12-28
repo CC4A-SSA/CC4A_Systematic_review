@@ -119,6 +119,7 @@ cost_return,locator,Where on the page,"e.g. Table 3, row ""Biochar 10 t/ha"", co
 cost_return,quote,The paper's exact words for the value,"Copied from the PDF text layer, never retyped. Tables: row label | column header | cell. Figures: caption and axis label. Empty on WB 2022 rows (the 2022 template had no quote)"
 cost_return,computation,A calculation behind the value,Always empty: the rules forbid calculating a value the paper does not print
 cost_return,note,Judgement calls on the row,"Free text: unit assumptions, number readings, arm naming, season names, the study period used as the year (with its page), and each QC change in [brackets] with its date. WB 2022 rows: that the row is from WB 2022 and how its practice was mapped"
+cost_return,person_checked,A person checked the row at QC,"Who and when, and kept or fixed (py/nj_qc_apply.py); empty if no person has checked it. A checked row stays in the data whatever the automatic checks say"
 cost_return,check_quote,Is the quote on the cited page?,found | found_p<N> (found on page N instead) | not_found | n/a
 cost_return,check_numbers,Does every number in the values appear in the quote?,ok | missing: <field>=<number> | n/a (figure and table_image rows)
 cost_return,check_cell,Is a table value the first number of a quoted cell?,ok | what is wrong | n/a (not a table row)
@@ -166,6 +167,7 @@ adoption,locator,Where on the page,"e.g. Table 3, row ""Biochar 10 t/ha"", colum
 adoption,quote,The paper's exact words for the value,"Copied from the PDF text layer, never retyped. Tables: row label | column header | cell. Figures: caption and axis label. Empty on WB 2022 rows (the 2022 template had no quote)"
 adoption,computation,A calculation behind the value,Always empty: the rules forbid calculating a value the paper does not print
 adoption,note,Judgement calls on the row,"Free text: unit assumptions, number readings, arm naming, season names, the study period used as the year (with its page), and each QC change in [brackets] with its date. WB 2022 rows: that the row is from WB 2022 and how its practice was mapped"
+adoption,person_checked,A person checked the row at QC,"Who and when, and kept or fixed (py/nj_qc_apply.py); empty if no person has checked it. A checked row stays in the data whatever the automatic checks say"
 adoption,check_quote,Is the quote on the cited page?,found | found_p<N> (found on page N instead) | not_found | n/a
 adoption,check_numbers,Does every number in the values appear in the quote?,ok | missing: <field>=<number> | n/a (figure and table_image rows)
 adoption,check_cell,Is a table value the first number of a quoted cell?,ok | what is wrong | n/a (not a table row)
@@ -194,6 +196,7 @@ carbon,locator,Where on the page,"e.g. Table 3, row ""Biochar 10 t/ha"", column 
 carbon,quote,The paper's exact words for the value,"Copied from the PDF text layer, never retyped. Tables: row label | column header | cell. Figures: caption and axis label. Empty on WB 2022 rows (the 2022 template had no quote)"
 carbon,computation,A calculation behind the value,Always empty: the rules forbid calculating a value the paper does not print
 carbon,note,Judgement calls on the row,"Free text: unit assumptions, number readings, arm naming, season names, the study period used as the year (with its page), and each QC change in [brackets] with its date. WB 2022 rows: that the row is from WB 2022 and how its practice was mapped"
+carbon,person_checked,A person checked the row at QC,"Who and when, and kept or fixed (py/nj_qc_apply.py); empty if no person has checked it. A checked row stays in the data whatever the automatic checks say"
 carbon,check_quote,Is the quote on the cited page?,found | found_p<N> (found on page N instead) | not_found | n/a
 carbon,check_numbers,Does every number in the values appear in the quote?,ok | missing: <field>=<number> | n/a (figure and table_image rows)
 carbon,check_cell,Is a table value the first number of a quoted cell?,ok | what is wrong | n/a (not a table row)

@@ -100,7 +100,7 @@ Skip a treatment whose only contrast with its control is a practice that is
 | `value_trt`, `value_con` | The number, cleaned: a dot for decimals and no thousands separators. "2.788" meaning 2,788 is `2788`, and the reading goes in `note` |
 | `value_trt_error`, `value_con_error`, `error_type` | Spread and its type: `SD`, `SE`, `SEM`, `SED`, `LSD`, `CI95`. One value printed for a whole column is written on every row, type prefixed `Grouped` (`Grouped LSD`), as in 2022 |
 | `measurement_year` | `2019` for a year; `2019.1`, `2019.2` for the first and second season starting in 2019 (season name in `note`); `2019..2020` for a value aggregated (averaged or summed) over 2019 and 2020, saying which in `note`; `2019.1..2019.2` for two seasons aggregated. A season spanning two calendar years takes its start year. A model year with no calendar year is `Y1`, `Y2`… No year in the paper: empty, said in `note`, never the publication year |
-| `scenario` | For a grid of scenarios (price, yield or farm size assumptions), the cell, as the paper names it ("price +20%"). Discount rates go in `discount_rate`, not here |
+| `scenario` | The base case's name when a paper names it ("baseline", "0-Actual", "current prices"). Values of alternative scenarios are not extracted (person QC, 24 Dec 2026). Discount rates go in `discount_rate`, not here |
 | `discount_rate`, `discount_period` | For NPV, IRR and other discounted outcomes |
 
 Every season and year is a row of its own, including each year of a cash
@@ -254,8 +254,8 @@ mention them in the paper's `notes`.
 - *Observational values with no control* (per-plantation costs and returns
   across shade levels) are kept, control `no control`, comparator `unclear`
   (W1970296682). Thinning shade trees counts as dis-adoption.
-- *Carbon-credit value that no one was paid* is `Other (named)`, not a
-  return. *A biochar producer's own returns* are biochar production only:
+- *Carbon-credit value that no one was paid* is not extracted: it is a
+  scenario (person QC, 24 Dec 2026; it was `Other (named)` before). *A biochar producer's own returns* are biochar production only:
   not extracted (W3080935803).
 - *The sale price of an animal alone* is not extracted (W2080141225).
 
@@ -773,6 +773,11 @@ mention them in the paper's `notes`.
 
 - None. Every decision applied an existing rule (batches 3, 8, 9, 21, 24, 27, 29, 44, 47, 53, 54, 77; location pass renamed units).
 
+**Settled at the person QC (Namita, 24 Dec 2026)**
+
+- *Model runs under alternative scenarios are out of scope.* A sensitivity analysis or what-if run (changed prices, costs, yields, wages, discount or interest rates, subsidies, certification, carbon prices or payment schemes, risk aversion, simulated shocks or weather years, policies, forecasts after the study) is not extracted. Only the model's base case is: the run the paper calls base, baseline, actual, current or default, or the one at the prices and yields observed in the study. When a paper prints only alternative runs and no base case, nothing of the model is taken. Rows that are not scenarios stay: groups of farmers, the actual prices of historical periods, econometric specifications, treatment effects (ATT, ATU), the discount rate of an NPV. Carbon value that no one was paid is a scenario. Applied to batches 1 to 83: 1,219 rows dropped in 63 papers, each with its reason (the decision on every scenario label is in extractions/fulltext/rule_scenarios_2026-12-24.csv). W1574444650 (Senegal Faidherbia, Table 4.15 and the other carbon-payment tables) is the case that raised it; its Table 4.14 budget with and without trees is kept.
+- *A paper the scenario rule leaves with no row is `exclude`, `no_outcome_data`* (28 Dec 2026): W1946716196 (green-manure partial budget run only as a price and wage grid, no base case), W2615784705 (modelled budgets under yield and sale-date scenarios) and W2588425410 (SWAT and system-dynamics policy runs).
+
 ### adoption
 
 One row per adoption figure or adoption driver.
@@ -972,4 +977,5 @@ their labour) is a `Gross Margin` with `budget_type = partial`; it is a
 | 0.3.2 | 2026-11-30 | Namita's second check of batch 1: `common_practices` column (what both arms share); be specific about the practice; factorial trials (the vocabulary practice is the contrast, other factors in `common_practices`, tillage is the practice in tillage x fertiliser and tillage x cropping system trials); only printed total labour; `ca_bundle` sub-practices `no_till` and `min_till` for tillage without retained residue; fewer ploughings and zero grazing not extracted; the study period as `measurement_year` when the value has no year of its own |
 | 0.3.3 | 2026-12-01 | adoption `unit` (percent, fraction, count, ha, ha_per_farm, model_estimate) and `model` (the driver's regression model), so a value can be read without its free-text denominator; filled in batches 1 and 2 |
 | 0.4.0 | 2026-12-04 | Paper-level `locations` (admin1, admin2, printed coordinates, precision, admin_source printed or inferred) and `sampling` (sample_representativeness, sampling_area), from Chun's request for mapping and for reading survey figures; filled for batches 1 to 9 by a separate pass, so their `rules_version` is unchanged |
+| 0.4.1 | 2026-12-24 | Namita's person QC: model runs under alternative scenarios (sensitivity and what-if runs, unpaid carbon value) are out of scope, only a model's base case is extracted; `scenario` now names the base case only. Applied to batches 1 to 83 by dropping 1,219 rows, so their `rules_version` is unchanged |
 | 0.3.1 | 2026-11-27 | Namita's answers at the check of batches 1 and 2 (section 3, after cost_return): fattening gross return, before/after changes, values not paid in cash, discounted cash flows, bought-in concentrate, unitless indices, typeset tables, and four exclusion cases; crop residue treatment stays in `feed_mgmt`; the `dropped` field, set only at a person's check |

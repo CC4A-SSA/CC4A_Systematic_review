@@ -26,7 +26,9 @@ that is out of scope as a whole (paper_out_of_scope: its confirmed practices
 are all out of scope and no row names one in scope), rows coded "other" too.
 Rows a person dropped at the
 check (a "dropped" field giving the reason) go on the dropped sheet and are
-not checked; their second-reader findings are left off. Each data sheet runs
+not checked; their second-reader findings are left off. Rows a person kept
+or fixed (a "person_checked" field, py/nj_qc_apply.py) stay in the data
+whatever the checks say, and are left off the problems and to_check sheets. Each data sheet runs
 record_id, title, row; where and what (country, product); the practices; the
 outcome with its values; costs; page and quote; the checks last.
 From rules 0.4.0 a paper carries `locations` (admin1, admin2, printed
@@ -250,14 +252,17 @@ def numbers_in(text: str, readings: bool = False) -> set[float]:
     out = set()
     # Swiss-style thousands, printed with an apostrophe ("17’236").
     text = re.sub(r"(?<=\d)['’](?=\d{3}(?!\d))", "", text)
+    # Tables often print a minus as a minus sign or an en dash ("−70.000",
+    # "–0.44"). Both are read as "-" before the readings too, or "−70.000"
+    # reads as +70000. A dash between two numbers ("4–5") is still a range,
+    # not a sign: the sign rule is NUMBER's.
+    text = unicodedata.normalize("NFKC", text).replace("−", "-").replace("–", "-")
     if readings:
-        for m in re.findall(r"-?\d+(?:[.,]\d+)+", unicodedata.normalize("NFKC", text)):
+        for m in re.findall(r"(?:(?<![\w.)])-\s?)?\d+(?:[.,]\d+)+", text):
+            m = re.sub(r"\s", "", m)
             for raw in (re.sub(r"[.,]", "", m), m.replace(",", ".")):
                 if raw.count(".") <= 1:
                     out.add(round(float(raw), 6))
-    # Tables often print a minus as an en dash ("–0.44"); NUMBER still reads a
-    # dash between two numbers ("4–5") as a range, not a sign.
-    text = unicodedata.normalize("NFKC", text).replace("−", "-").replace("–", "-")
     for m in NUMBER.findall(text):
         raw = re.sub(r"\s", "", m)
         if re.fullmatch(r"-?\d{1,3}(,\d{3})+(\.\d+)?", raw):
@@ -544,13 +549,17 @@ def main():
                 row["check_cell"] = check_cell(row, table)
                 row["check_fields"] = check_fields(row, table,
                                                    str(ex.get("rules_version") or ""))
-                if row["check_quote"] == "not_found":
+                # A person's check (person_checked, py/nj_qc_apply.py) outranks
+                # the automatic ones: the row stays in the data and off the
+                # problems and to_check sheets, its check results kept on it.
+                checked = bool(row.get("person_checked"))
+                if row["check_quote"] == "not_found" and not checked:
                     problems.append({"table": table, **row})
                     continue
                 clean[table].append(row)
-                if any(row[c] not in ("ok", "n/a") for c in CHECKS[1:]):
+                if not checked and any(row[c] not in ("ok", "n/a") for c in CHECKS[1:]):
                     problems.append({"table": table, **row})
-                if row.get("extraction_method") in BY_EYE:
+                if row.get("extraction_method") in BY_EYE and not checked:
                     by_eye.append({"table": table, "person_value": None,
                                    "person_ok": None, **row})
         review = read_qc(args.dir / "qc" / f"{rid}.json", ex, qc, skip, title)
