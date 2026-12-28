@@ -252,14 +252,17 @@ def numbers_in(text: str, readings: bool = False) -> set[float]:
     out = set()
     # Swiss-style thousands, printed with an apostrophe ("17’236").
     text = re.sub(r"(?<=\d)['’](?=\d{3}(?!\d))", "", text)
+    # Tables often print a minus as a minus sign or an en dash ("−70.000",
+    # "–0.44"). Both are read as "-" before the readings too, or "−70.000"
+    # reads as +70000. A dash between two numbers ("4–5") is still a range,
+    # not a sign: the sign rule is NUMBER's.
+    text = unicodedata.normalize("NFKC", text).replace("−", "-").replace("–", "-")
     if readings:
-        for m in re.findall(r"-?\d+(?:[.,]\d+)+", unicodedata.normalize("NFKC", text)):
+        for m in re.findall(r"(?:(?<![\w.)])-\s?)?\d+(?:[.,]\d+)+", text):
+            m = re.sub(r"\s", "", m)
             for raw in (re.sub(r"[.,]", "", m), m.replace(",", ".")):
                 if raw.count(".") <= 1:
                     out.add(round(float(raw), 6))
-    # Tables often print a minus as an en dash ("–0.44"); NUMBER still reads a
-    # dash between two numbers ("4–5") as a range, not a sign.
-    text = unicodedata.normalize("NFKC", text).replace("−", "-").replace("–", "-")
     for m in NUMBER.findall(text):
         raw = re.sub(r"\s", "", m)
         if re.fullmatch(r"-?\d{1,3}(,\d{3})+(\.\d+)?", raw):
