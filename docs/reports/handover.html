@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CC4A extraction handover</title>
+<meta name="description" content="A handover document for a systematic review's data extraction: where the work has reached, how to read the merged Excel workbook of cost, adoption and carbon data, what is still waiting for quality checks, and a technical section on running the scripts. A long, plain-language memo with section links, tables and a progress strip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mute:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--red:light-dark(#e4002b,#ff4d6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);padding:1px 4px;border-radius:3px}
+pre{background:var(--soft);padding:12px 14px;border-radius:4px;margin:8px 0 14px}pre code{background:none;padding:0}
+html{scroll-padding-top:72px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{border-top:10px solid var(--ink);padding:36px 0 8px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:clamp(26px,4vw,34px);line-height:1.1;font-weight:800;font-stretch:112%;margin:56px 0 10px;padding-top:14px;border-top:4px solid var(--ink)}
+h3{font-size:20px;line-height:1.25;font-weight:750;margin:32px 0 6px}
+p,li{max-width:70ch}
+.lede{font-size:19px;max-width:62ch}
+.meta{color:var(--mute);font-size:14px}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+nav .scroll{display:flex;gap:18px;white-space:nowrap;padding:12px 0;font-size:14px}
+nav a{color:var(--ink);text-decoration:none;font-weight:600}nav a:hover{color:var(--red)}
+@media(max-width:900px){nav{position:static}}
+.part{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:14px;padding:3px 10px;border-radius:2px;margin-top:40px}
+.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border-top:1px solid var(--ink);margin:26px 0}
+.big3 div{padding:16px 18px 16px 0;border-bottom:1px solid var(--line)}
+.big3 b{display:block;font-size:44px;line-height:1;font-weight:800;font-stretch:112%}
+.big3 span{font-size:15px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px;margin:18px 0 8px}
+.steps div{padding:12px 12px 14px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35}
+.steps div b{display:block;font-size:15px;margin-bottom:4px}
+.steps .wait{background:var(--red);color:#fff}
+.steps .later{background:var(--soft);color:var(--ink);outline:1px dashed var(--mute);outline-offset:-1px}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:14px}
+.note{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:18px 0}
+.box{background:var(--soft);padding:14px 18px;margin:16px 0;border-radius:4px}
+.bar{display:flex;align-items:center;gap:8px;font-size:14px}.bar i{display:block;height:12px;background:var(--ink)}.bar i.r{background:var(--red)}
+.bars td:first-child{width:34%}
+footer{margin:60px 0 40px;padding-top:16px;border-top:4px solid var(--ink);color:var(--mute);font-size:14px}
+a{color:var(--red)}
+@media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;inset-inline-start:0;width:36vw;background:var(--bg)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="wrap">
+<h1>Handover: the cost, adoption and carbon extraction</h1>
+<p class="lede">Every PDF we have has been read and turned into data. The data is in one Excel file, and Chun can use it now. A person has not checked it yet: Namita will do that when she is back at the end of March, and the final dataset is due in June.</p>
+<p class="meta">Written 28 December 2026, for Chun (part 1) and Pete (part 2). Namita Joshi is on leave until the end of March 2027.</p>
+</header>
+
+<nav><div class="wrap scroll">
+<a href="#where">Where we are</a><a href="#file">The file</a><a href="#read">Reading a row</a><a href="#careful">Be careful with</a><a href="#coverage">What we have</a><a href="#waiting">Waiting for Namita</a><a href="#pete">Part 2: technical</a><a href="#run">How a batch runs</a><a href="#tasks">Common jobs</a><a href="#donts">Do not</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="where">
+<div class="steps">
+<div><b>1 Search</b>Done</div>
+<div><b>2 Screen abstracts</b>Done: 4,680 records kept</div>
+<div><b>3 Get the PDFs</b>2,658 in hand. 2,022 still missing</div>
+<div><b>4 Read and extract</b>Done for every PDF in hand: 2,451 papers in 83 batches</div>
+<div><b>5 Machine checks</b>Done</div>
+<div class="wait"><b>6 Person QC</b>Waiting for Namita, from April</div>
+<div class="later"><b>7 Missing PDFs</b>Namita uploads and extracts them after QC</div>
+<div class="later"><b>8 Final dataset</b>June 2027</div>
+</div>
+
+<div class="big3">
+<div><b>1,032</b><span>papers kept (included), from 2,451 read</span></div>
+<div><b>9,472</b><span>cost and return rows, from 434 papers (514 of them are World Bank 2022 rows)</span></div>
+<div><b>12,711</b><span>adoption rows, from 734 papers, in 53 countries</span></div>
+</div>
+
+<h2>Part 1. For Chun: the data in plain words</h2>
+
+<h3>The short version</h3>
+<ul>
+<li><b>Open one file:</b> <code>merge_001-083.xlsx</code> (where to find it is below). Everything is in it.</li>
+<li><b>Use the tabs <code>cost_return</code> and <code>adoption</code>.</b> Ignore the tabs about checking, unless you are curious.</li>
+<li><b>Every number can be traced to a page.</b> Each row says which paper (<code>record_id</code>), which page, and copies the sentence or table cell the number came from (<code>quote</code>).</li>
+<li><b>Treat the numbers as a strong draft.</b> They passed automatic checks and a second reading by a separate AI agent, but a person has only checked the first 60 papers so far.</li>
+<li><b>Count papers, not rows.</b> One paper can give hundreds of rows (each treatment, season, site and crop). The rows are not independent.</li>
+</ul>
+</section>
+
+<section id="file">
+<h2>Where the file is, and what is in it</h2>
+<p>In the project OneDrive (Alliance - AgLED - Gates Carbon Credits for Adaptation), go to:</p>
+<pre><code>Technical Development / Cost, Adoption &amp; Credit systematic review /
+  extractions / fulltext / merges / merge_001-083.xlsx</code></pre>
+<p>The papers themselves are in <code>outputs/04_fulltext/pdf/</code> in the same folder, named by their ID: paper <code>W2979705580</code> is <code>W2979705580.pdf</code>.</p>
+
+<div class="box"><b>Please do not edit this file.</b> It is rebuilt by a script, and anything typed into it is lost at the next rebuild. Copy it if you want to work in it.</div>
+
+<table class="stack">
+<thead><tr><th>Tab</th><th>What it is</th><th>Rows</th><th>Do you need it?</th></tr></thead>
+<tbody>
+<tr><td><b>README</b></td><td>What every column in every tab means, and what values it can hold. Look here first when a column is unclear.</td><td class="n">307</td><td>Yes, as a dictionary</td></tr>
+<tr><td><b>papers</b></td><td>One row per paper read: kept or excluded and why, practices, countries, how the sample was drawn, rows per tab.</td><td class="n">2,451</td><td>Yes, to filter papers</td></tr>
+<tr><td><b>cost_return</b></td><td>Costs, returns, margins, NPVs, ratios, labour. Treatment and control side by side.</td><td class="n">9,472</td><td><b>Yes, the main table</b></td></tr>
+<tr><td><b>adoption</b></td><td>How many farmers use a practice (rates), and what makes them use it (drivers: regression coefficients, marginal effects, odds ratios).</td><td class="n">12,711</td><td><b>Yes, the main table</b></td></tr>
+<tr><td><b>carbon</b></td><td>Carbon payments and the share that reaches farmers. Very thin: three papers.</td><td class="n">9</td><td>Yes, but see the warning below</td></tr>
+<tr><td><b>locations</b></td><td>Every study site: region, district, and coordinates when the paper prints them (never guessed).</td><td class="n">1,779</td><td>For mapping</td></tr>
+<tr><td>problems</td><td>Rows that failed an automatic check. Namita will go through them.</td><td class="n">461</td><td>No</td></tr>
+<tr><td>qc</td><td>What the second reader questioned in each paper.</td><td class="n">2,032</td><td>No</td></tr>
+<tr><td>to_check</td><td>Values read off a chart or a picture of a table, which no automatic check can confirm.</td><td class="n">1,832</td><td>No, but they are less certain</td></tr>
+<tr><td>for_a_person</td><td>Judgement calls the AI left open for Namita.</td><td class="n">451</td><td>No</td></tr>
+<tr><td>dropped</td><td>Rows taken out, each with its reason. Kept so nothing disappears silently. <b>Do not use these numbers.</b></td><td class="n">3,074</td><td>No</td></tr>
+<tr><td>wb2022_left_out</td><td>World Bank 2022 rows not used, with the reason.</td><td class="n">5,983</td><td>No</td></tr>
+</tbody></table>
+</section>
+
+<section id="read">
+<h2>How to read one row</h2>
+<p>Here is a real row from <code>cost_return</code> (batch 1, paper W2979705580, row 3), column by column. Most rows read the same way.</p>
+
+<table class="stack">
+<thead><tr><th>Column</th><th>This row says</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td><code>record_id</code>, <code>row</code></td><td>W2979705580, 3</td><td>The paper's ID and the row's number inside it. Together they name one row exactly; quote both when you ask about a row.</td></tr>
+<tr><td><code>country</code>, <code>site</code></td><td>KEN, KALRO Crop Research Centre, Embu</td><td>Where. Country as a three-letter code.</td></tr>
+<tr><td><code>measurement_year</code></td><td>2014.1</td><td>When. <code>2014.1</code> = first season starting in 2014 (here the long rains); <code>2014.2</code> = second. <code>2014..2016</code> = averaged over those years. Never the year the paper was published.</td></tr>
+<tr><td><code>practice</code> (+ its own column)</td><td>ca_bundle; <code>ca_bundle</code> = no_till_residue</td><td>The practice being tested, and which kind of it.</td></tr>
+<tr><td><code>common_practices</code></td><td>NK fertiliser to maize, maize-bean rotation</td><td>What both sides share. It is not part of the comparison, but it tells rows from the same trial apart.</td></tr>
+<tr><td><code>outcome</code></td><td>Gross Margin</td><td>What was calculated, from a fixed list. Chosen by what the paper actually computed, not what it called it.</td></tr>
+<tr><td><code>label_in_paper</code></td><td>net benefit (maize)</td><td>What the paper called it. Here the paper says "net benefit", but it only took off variable costs, so it is a Gross Margin.</td></tr>
+<tr><td><code>outcome_unit</code></td><td>KES/ha</td><td>Currency (ISO code) per hectare, per farm or per animal, as printed.</td></tr>
+<tr><td><code>treatment_name</code> / <code>control_name</code></td><td>CA NK / CT NK</td><td>The two sides being compared, as the paper names them.</td></tr>
+<tr><td><code>value_trt</code> / <code>value_con</code></td><td>152379 / 122659</td><td>The numbers, as printed, in <code>outcome_unit</code>.</td></tr>
+<tr><td><code>value_trt_usd</code> / <code>value_con_usd</code></td><td>1733.11 / 1395.09 USD/ha</td><td>Converted to US dollars at the official average rate of that year. There is also a constant 2020 USD version (<code>_usd2020</code>).</td></tr>
+<tr><td><code>is_incremental</code></td><td>no</td><td>If <b>yes</b>, the value is only the <i>difference</i> from the control, and <code>value_con</code> is empty.</td></tr>
+<tr><td><code>page</code>, <code>locator</code>, <code>quote</code></td><td>3; Table 1 (Embu), column "Mz NB"; <code>CA NK | Mz NB | 152379 | CT NK | 122,659</code></td><td>Where to find it. <code>page</code> is the PDF's page (page 1 = first page of the file), not the printed page number.</td></tr>
+<tr><td><code>check_…</code> columns</td><td>found, ok, ok, ok</td><td>The automatic checks: quote found on the page, the numbers are in the quote, the value is in the right table cell, allowed values only. Anything other than <code>ok</code> or <code>n/a</code> means "look twice".</td></tr>
+</tbody></table>
+
+<h3>Adoption rows</h3>
+<p>The <code>kind</code> column says which of three kinds a row is:</p>
+<ul>
+<li><b>rate</b> (4,580 rows): how many use the practice. <code>measure</code> says how: <code>share_households</code> (%), <code>number_farmers</code>, <code>area_ha</code>, <code>share_area</code>. <code>denominator</code> says "out of what", as printed. A count is never turned into a share for you.</li>
+<li><b>driver</b> (8,001 rows): one variable in a model of adoption, e.g. "household size, coefficient 0.12, significant at 5%". <code>driver</code> names the variable, <code>measure</code> says if it is a coefficient, marginal effect or odds ratio, and <code>significant</code> gives the level as printed.</li>
+<li><b>disadoption</b> (130 rows): farmers who stopped.</li>
+</ul>
+<p><code>ever_vs_current</code> says whether a rate is "ever used" or "using now". <code>context</code> says whether the sample sat inside a project that promoted the practice.</p>
+</section>
+
+<section id="careful">
+<h2>Things to be careful with</h2>
+
+<div class="note"><b>1. Not yet checked by a person.</b> Only batches 1 and 2 (60 papers) have had a person's QC. For the rest: an AI extracted each paper, a script checked every quote and number against the PDF, and a second, separate AI read each paper again. A third agent settled the disagreements. That catches most mistakes, but not all. Rows with a failed check are listed in the <code>problems</code> tab. Rows whose quote could not be found on the page at all are kept out of the data tabs.</div>
+
+<div class="note"><b>2. Currency.</b> The values in <code>value_trt</code> and <code>value_con</code> are always as printed, in the original currency. The USD columns are a convenience: 6,553 of 9,472 cost rows could be converted. <code>usd_note</code> says why the others could not. Almost all are ratios, percentages or labour units, which have no currency, or rows with no year. The protocol leaves the final conversion and deflating to you, so check the method suits your model before using the USD columns.</div>
+
+<div class="note"><b>3. Labour in person-days is not priced.</b> Rows with outcome <code>Labour Use</code> (230 rows) are in person-days. We do not turn them into money; that wage assumption is yours.</div>
+
+<div class="note"><b>4. Models: base case only.</b> From a modelling paper we keep only the run the paper calls its base case, or the one at the observed prices. "What if" runs (other prices, wages, discount rates, carbon prices, policies) were all dropped on 24 December (1,219 rows). They are in the <code>dropped</code> tab with that reason.</div>
+
+<div class="note"><b>5. Many rows per paper.</b> A factorial trial gives one row per treatment, per season, per crop. Use <code>record_id</code> to group them. The same physical trial can also appear in two papers. Where we spotted that, one paper was excluded as <code>duplicate</code>, but we did not catch every case.</div>
+
+<div class="note"><b>6. Two sources in cost_return.</b> The <code>source</code> column is <code>CC4A 2026</code> (our extraction, 8,958 rows) or <code>WB 2022</code> (514 rows from 18 studies of the 2022 World Bank extraction). Where we re-extracted a World Bank study ourselves, our rows replace theirs. WB rows have no quote or page checks.</div>
+
+<div class="note"><b>7. Carbon is nearly empty.</b> Nine rows, from three papers (payments per hectare or per farmer, and one "60–80%" share to farmers). The literature with full texts in hand simply has very little.</div>
+
+<div class="note"><b>8. Values read off charts.</b> <code>extraction_method</code> = <code>figure</code> (1,009 cost rows) means the number was read off a graph by eye. It is less precise than a table value. These rows are all in the <code>to_check</code> tab for Namita.</div>
+
+<div class="note"><b>9. Flags in the notes.</b> Read the <code>flag</code> and <code>note</code> columns before you rely on an odd-looking number. <code>paper_inconsistent</code> means the paper contradicts itself; <code>integrity_concern</code> means we doubt the paper as a whole.</div>
+</section>
+
+<section id="coverage">
+<h2>What we have, practice by practice</h2>
+<p>Rows and, more usefully, papers. Biochar has many cost rows but from few, large trials. Silvopasture has adoption evidence but no costs.</p>
+<div class="scroll">
+<table class="bars">
+<thead><tr><th class="name">Practice</th><th>Cost papers</th><th>Cost rows</th><th>Adoption papers</th><th>Adoption rows</th></tr></thead>
+<tbody id="cov"></tbody>
+</table>
+</div>
+<p class="meta">Cost rows by country: Ethiopia 1,721, Kenya 1,134, Nigeria 1,027, Ghana 871, Uganda 688, then 34 more countries.</p>
+
+<h3>Why 1,419 papers were excluded</h3>
+<table class="stack">
+<thead><tr><th>Reason</th><th>Papers</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>no_defined_practice</td><td class="n">692</td><td>Not one of our practices as defined (e.g. "agroforestry" in general, with no split).</td></tr>
+<tr><td>no_outcome_data</td><td class="n">432</td><td>No cost, return, adoption or carbon number we could use.</td></tr>
+<tr><td>practice_out_of_scope</td><td class="n">148</td><td>Only practices that are out of scope.</td></tr>
+<tr><td>pdf_problem</td><td class="n">81</td><td>The saved PDF was the wrong paper, unreadable or missing.</td></tr>
+<tr><td>duplicate</td><td class="n">32</td><td>Same study as a paper already extracted.</td></tr>
+<tr><td>only_secondary</td><td class="n">14</td><td>Only numbers borrowed from other studies.</td></tr>
+<tr><td>review</td><td class="n">12</td><td>A review paper.</td></tr>
+<tr><td>not_africa</td><td class="n">8</td><td>Not in Africa.</td></tr>
+</tbody></table>
+</section>
+
+<section id="waiting">
+<h2>What is waiting for Namita (April to June)</h2>
+<p>Chun does not need to do any of this. It is listed so nobody is surprised when numbers change a little after April.</p>
+<table class="stack">
+<thead><tr><th>Job</th><th>Size</th><th>What changes in the data</th></tr></thead>
+<tbody>
+<tr><td>Person QC of rows that failed a check</td><td class="n">461 rows</td><td>Some values fixed, some rows dropped</td></tr>
+<tr><td>Person QC of the second reader's findings</td><td class="n">2,032 items</td><td>As above</td></tr>
+<tr><td>Person QC of values read off charts</td><td class="n">1,832 values</td><td>As above</td></tr>
+<tr><td>Judgement calls left open</td><td class="n">451 points</td><td>A few papers in or out; some extra rows</td></tr>
+<tr><td>Get and extract the missing PDFs</td><td class="n">2,022 records</td><td>New papers and rows</td></tr>
+<tr><td>Final dataset</td><td>June 2027</td><td></td></tr>
+</tbody></table>
+<div class="box"><b>If you find a wrong number:</b> note the <code>record_id</code>, the tab, the <code>row</code> and what is wrong, in a small spreadsheet saved as <code>notes_from_chun.xlsx</code> in the <code>merges</code> folder. Namita will fold it into her QC. Please don't edit the merge or the QC workbooks themselves.</div>
+<p>The public progress report, with the search and screening numbers and PRISMA diagrams: <a href="https://cc4a-ssa.github.io/CC4A_Systematic_review/docs/reports/progress_report.html">cc4a-ssa.github.io/CC4A_Systematic_review/docs/reports/progress_report.html</a></p>
+</section>
+
+<span class="part" id="pete">Part 2</span>
+<h2 style="margin-top:10px">For Pete: the technical side</h2>
+
+<h3>Where things live</h3>
+<table class="stack">
+<thead><tr><th>What</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Code</td><td>GitHub <code>CC4A-SSA/CC4A_Systematic_review</code>. Python in <code>py/</code> (the extraction tools), R in <code>R/</code> (search, screening, PDFs, Zotero, progress report).</td></tr>
+<tr><td>Extraction rules</td><td><code>docs/synthesis/fulltext_extraction_rules.md</code>. It defines what is extracted and how, including every settled judgement call by batch. Read it before touching any extraction.</td></tr>
+<tr><td>Data, PDFs, batches</td><td>The OneDrive folder above (not in git). <code>extractions/fulltext/</code> holds <code>batch_001</code> to <code>batch_083</code>, <code>status.csv</code> (one row per paper), <code>left_for_a_person.md</code> and <code>merges/</code>. <code>outputs/04_fulltext/</code> holds the PDFs, <code>included_records.csv</code> and <code>fulltext_index.csv</code> (which records have a PDF).</td></tr>
+<tr><td>One batch folder</td><td><code>papers.csv</code> (its 30 papers), one <code>&lt;record_id&gt;.json</code> per paper (the extraction itself: the source of truth), <code>qc/</code> (the second reader's findings), <code>decisions.md</code> (what the resolver did), <code>reports/</code> (extractors' notes), <code>batch_NNN.xlsx</code> (built by the checker).</td></tr>
+<tr><td>QC workbooks</td><td><code>merges/nj_qc_problems_001-083.xlsx</code>, <code>nj_qc_qc_…</code>, <code>nj_qc_to_check_…</code>. Each has an instructions tab. <code>merges/nj_qc_log.csv</code> records every decision applied. Old copies are in <code>merges/Previous versions/</code>.</td></tr>
+<tr><td>Zotero</td><td>The shared group library, collection cc4a_neb; one folder per outcome, each with "1. Extracted" and "2. Rejected".</td></tr>
+</tbody></table>
+
+<h3>Set-up</h3>
+<pre><code>git clone https://github.com/CC4A-SSA/CC4A_Systematic_review.git
+cd CC4A_Systematic_review
+uv sync                      # Python packages (needs uv installed)
+cp .Renviron.example .Renviron</code></pre>
+<p>In <code>.Renviron</code> add one line pointing at your synced copy of the OneDrive folder:</p>
+<pre><code>CC4A_SHARED_DIR="C:/Users/&lt;you&gt;/OneDrive - CGIAR/Alliance - AgLED - Gates Carbon Credits for Adaptation/Technical Development/Cost, Adoption &amp; Credit systematic review"</code></pre>
+<p>Run Python as <code>uv run python py/&lt;script&gt;.py</code> from the repo root. R is 4.4 (<code>Rscript R/00_shared/install_packages.R</code> once). API keys (<code>UNPAYWALL_EMAIL</code>, <code>ZOTERO_API_KEY</code>, <code>ZOTERO_GROUP_ID</code>, <code>OPENALEX_EMAIL</code>) are needed only for fetching PDFs and Zotero. Ask Namita's team for the Zotero group key.</p>
+</section>
+
+<section id="run">
+<h2>How a batch was run</h2>
+<p>Extraction is done by Claude Code agents, not by a script calling a model. A person drives a Claude Code session in the repo and gives it the batch. Each batch went like this:</p>
+<ol>
+<li><code>uv run python py/batch.py new</code>: picks the next 30 papers that have a PDF, writes <code>batch_NNN/papers.csv</code>.</li>
+<li><b>Extract.</b> Five extractor agents, six papers each, read the PDFs with <code>py/page_text.py</code> and write one JSON per paper, following <code>fulltext_extraction_rules.md</code> to the letter. Every value carries a page and a quote copied from the text layer, never retyped. Each extractor writes its judgement calls to <code>reports/ex_A.md</code> to <code>ex_E.md</code>.</li>
+<li><b>Check:</b> <code>uv run python py/check_extraction.py --batch N</code>. It finds each quote on its page, each number in its quote and each value in its table cell, and builds <code>batch_NNN.xlsx</code>.</li>
+<li><b>Second reader.</b> Separate agents that did not extract the paper read it again and write findings to <code>qc/&lt;id&gt;.json</code> (errors, queries, missed values, a wrong include or exclude).</li>
+<li><b>Resolve.</b> One agent works through the checker's problems and the second reader's findings, fixes or keeps each, and records every decision with its precedent in <code>decisions.md</code>. What it cannot settle goes to <code>left_for_a_person.md</code>. Settled general rules go into the rules file's "settled" blocks.</li>
+<li>Check again (step 3), then <code>uv run python py/batch.py update N</code> to log the batch in <code>status.csv</code>.</li>
+<li><code>uv run python py/batch.py merge --all</code> rebuilds the merge, and <code>Rscript R/04_fetch/zotero_status.R</code> moves the papers into "Extracted" or "Rejected" in Zotero.</li>
+</ol>
+<div class="box">The prompts for each step are written down in <a href="https://github.com/CC4A-SSA/CC4A_Systematic_review/blob/main/docs/runbook_extraction_batch.md"><code>docs/runbook_extraction_batch.md</code></a> in the repo. Open Claude Code at the repo root and give them one step at a time. Compare the first batch you run against batch 83's folder before letting it continue.</div>
+</section>
+
+<section id="tasks">
+<h2>The common jobs</h2>
+<table class="stack">
+<thead><tr><th>Job</th><th>Command (from the repo root)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Rebuild the merge</td><td><code>uv run python py/batch.py merge --all</code></td><td>Overwrites <code>merge_001-083.xlsx</code>. Needs <code>--all</code>: only batches 1 and 2 are marked person-checked, so without it the merge holds only those two. Takes a few minutes.</td></tr>
+<tr><td>Read a PDF's text</td><td><code>uv run python py/page_text.py W2979705580 3</code></td><td>One page, a range (<code>3-5</code>) or <code>all</code>.</td></tr>
+<tr><td>Re-check one batch</td><td><code>uv run python py/check_extraction.py --batch 14</code><br><code>uv run python py/batch.py update 14</code></td><td>After any edit to a batch's JSON files. Then rebuild the merge.</td></tr>
+<tr><td>Apply QC decisions</td><td><code>uv run python py/nj_qc_apply.py --dry</code><br><code>uv run python py/nj_qc_apply.py</code></td><td>Reads the yellow columns (<code>nj_decision</code>, <code>nj_value</code>, <code>nj_note</code>) of the three QC workbooks. It writes each decision into the paper's JSON, backs the file up to <code>nj_qc_before/</code> first and logs it, then re-checks the batches and rebuilds the merge. Close the workbooks in Excel first. Run <code>--dry</code> and read it before the real run.</td></tr>
+<tr><td>New QC workbooks (after new batches)</td><td><code>uv run python py/nj_qc_sheet.py --kind problems --dry</code></td><td>Kinds: <code>problems</code>, <code>qc</code>, <code>to_check</code>. Leaves out items already decided. It never overwrites an existing workbook, so rename the old one first.</td></tr>
+<tr><td>Get more PDFs</td><td><code>Rscript R/04_fetch/fetch_fulltext.R --dry</code><br><code>Rscript R/04_fetch/zotero_upload.R --pdfs-only</code></td><td>Free copies only. For paywalled papers, save the PDF in Zotero under the existing item, never as a new item. A PDF must be named <code>&lt;record_id&gt;.pdf</code> in <code>outputs/04_fulltext/pdf/</code>.</td></tr>
+<tr><td>Progress report</td><td><code>Rscript R/progress_report/render_progress_report.R</code></td><td>Writes <code>docs/reports/progress_report.html</code>; commit and push to publish.</td></tr>
+<tr><td>Exchange rates</td><td><code>uv run python py/fetch_fx.py</code></td><td>Refreshes the rates and US CPI behind the USD columns.</td></tr>
+</tbody></table>
+</section>
+
+<section id="donts">
+<h2>Do not</h2>
+<ul>
+<li><b>Do not edit the merge workbook or <code>batch_NNN.xlsx</code> by hand.</b> Scripts rebuild them. The JSON files are the data.</li>
+<li><b>Do not delete a row from a JSON.</b> Set its <code>dropped</code> field to a reason. Rows a person has confirmed carry <code>person_checked</code>; leave that alone.</li>
+<li><b>Do not have two people work on the same batch at once.</b> OneDrive does not merge files: it keeps both copies as "conflicted copies".</li>
+<li><b>Do not let a value in without a page and a quote that the checker finds.</b> Do not loosen the checker to get more rows through.</li>
+<li><b>Do not convert currency or price labour</b> in the extraction. That is Chun's analysis.</li>
+<li><b>Do not change an extraction rule without adding it to the rules file</b>, with the date and the paper that raised it. Every later batch depends on those settled rules.</li>
+</ul>
+
+<h3>When something goes wrong</h3>
+<table class="stack">
+<thead><tr><th>You see</th><th>It means</th></tr></thead>
+<tbody>
+<tr><td><code>PermissionError</code> on an .xlsx</td><td>The workbook is open in Excel. Close it and rerun.</td></tr>
+<tr><td><code>CC4A_SHARED_DIR is set but the folder is not there</code></td><td>The path in <code>.Renviron</code> is wrong, or OneDrive has not synced the folder.</td></tr>
+<tr><td>A file named "…-conflicted copy" or with a machine name</td><td>Two people wrote the same file. Compare them and keep one.</td></tr>
+<tr><td>A paper's JSON looks wrong after a QC run</td><td>The original is in <code>batch_NNN/nj_qc_before/&lt;id&gt;.json</code>, and the change is in <code>merges/nj_qc_log.csv</code>.</td></tr>
+</tbody></table>
+</section>
+
+<footer>
+CC4A, Activity 2 of INV-089367. Evidence synthesis led by Namita Joshi (Alliance Bioversity International and CIAT), on leave until the end of March 2027. Numbers as of 28 December 2026, merge of batches 1 to 83.
+</footer>
+</main>
+
+<script>
+{
+const rows=[
+["Conservation agriculture (ca_bundle)",146,3244,307,5788],
+["Trees in farmlands",68,1186,272,2479],
+["Feed management",96,1099,139,2025],
+["Cover crops",37,1683,100,683],
+["Shaded perennials",23,601,45,626],
+["System of Rice Intensification",31,364,36,751],
+["Biochar",41,1109,7,23],
+["Silvopasture",0,0,22,108],
+["Rotational grazing",2,8,22,94],
+["Fodder banks",4,28,15,105],
+["Alternate wetting and drying",4,70,2,18],
+["Direct-seeded rice",3,61,2,9]];
+const mx=Math.max(...rows.map(r=>Math.max(r[1],r[3])));
+const bar=(v,c)=>`<div class="bar"><i class="${c}" style="width:${Math.max(v/mx*70,v?1:0)}%"></i>${v.toLocaleString()}</div>`;
+document.getElementById('cov').innerHTML=rows.map(r=>`<tr><td class="name">${r[0]}</td><td>${bar(r[1],'')}</td><td class="n">${r[2].toLocaleString()}</td><td>${bar(r[3],'r')}</td><td class="n">${r[4].toLocaleString()}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
